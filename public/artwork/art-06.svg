@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="1000" viewBox="0 0 820 1000">
+<filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0"/></filter>
+<rect width="100%" height="100%" fill="#22223b"/>
+<rect x="293.9996008668095" y="120" width="410" height="620" fill="#c9ada7"/>
+<circle cx="528.8613141349051" cy="623.2189698144795" r="181.8001554187387" fill="#f2e9e4"/>
+<path d="M 27.501736487634503 556.185412465129 A 204.62941039130092 204.62941039130092 0 0 1 436.76055727023635 556.185412465129" fill="none" stroke="#9a8c98" stroke-width="36.72348860837519"/>
+<line x1="65.6" y1="780" x2="596.7677597813308" y2="780" stroke="#f2e9e4" stroke-width="2" opacity="0.7"/>
+<line x1="65.6" y1="810" x2="554.8735694722272" y2="810" stroke="#f2e9e4" stroke-width="2" opacity="0.7"/>
+<line x1="65.6" y1="840.0000000000001" x2="553.5667147343047" y2="840.0000000000001" stroke="#f2e9e4" stroke-width="2" opacity="0.7"/>
+<line x1="65.6" y1="870" x2="610.8007788397372" y2="870" stroke="#f2e9e4" stroke-width="2" opacity="0.7"/>
+<line x1="65.6" y1="900" x2="576.7790443468839" y2="900" stroke="#f2e9e4" stroke-width="2" opacity="0.7"/>
+<circle cx="15.794829297810793" cy="828.1838849652559" r="9.783284052740782" fill="#9a8c98" opacity="0.85"/>
+<circle cx="570.6997004989535" cy="570.4205322545022" r="6.281036649364978" fill="#9a8c98" opacity="0.85"/>
+<circle cx="26.93252258002758" cy="304.60830708034337" r="11.816506244707853" fill="#9a8c98" opacity="0.85"/>
+<circle cx="268.8527964334935" cy="152.03528804704547" r="9.94777834834531" fill="#9a8c98" opacity="0.85"/>
+<circle cx="681.5718701248989" cy="658.9883251581341" r="13.345204487908632" fill="#9a8c98" opacity="0.85"/>
+<circle cx="677.8319123340771" cy="969.7093067225069" r="10.291075171902776" fill="#9a8c98" opacity="0.85"/>
+<circle cx="314.9912646971643" cy="900.3241753671318" r="6.02425567433238" fill="#9a8c98" opacity="0.85"/>
+<circle cx="558.0974059971049" cy="453.4515864215791" r="5.377628732006997" fill="#9a8c98" opacity="0.85"/>
+<circle cx="68.55175983160734" cy="237.10477142594755" r="9.065529074054211" fill="#9a8c98" opacity="0.85"/>
+<rect width="100%" height="100%" filter="url(#g)"/>
+</svg>

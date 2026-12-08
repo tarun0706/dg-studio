@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Placeholder photos; remove once real images live in /public.
+    remotePatterns: [new URL("https://picsum.photos/**"), new URL("https://fastly.picsum.photos/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {
