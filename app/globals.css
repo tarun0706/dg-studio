@@ -4,20 +4,28 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #f4f3ef;
-  --fg: #151514;
-  --muted: #74726c;
-  --line: rgb(21 21 20 / 0.12);
-  --surface: #e9e7e1;
+  --bg: #f7f6f3;
+  --fg: #151516;
+  --muted: #706e69;
+  --line: rgb(21 21 22 / 0.12);
+  --surface: #ecebe6;
+  --spot: rgb(255 255 255 / 0.9);
+  --frame: #1c1c1e;
+  --mat: #fbfaf7;
+  --accent: #d93a2b;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0d0d0c;
+  --bg: #121214;
   --fg: #ecebe6;
-  --muted: #8f8d87;
+  --muted: #8f8e8a;
   --line: rgb(236 235 230 / 0.12);
-  --surface: #1a1a18;
+  --surface: #1c1c1f;
+  --spot: rgb(150 165 210 / 0.14);
+  --frame: #0a0a0b;
+  --mat: #efece5;
+  --accent: #e8503f;
   color-scheme: dark;
 }
 
@@ -26,10 +34,18 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-frame: var(--frame);
+  --color-mat: var(--mat);
   --color-surface: var(--surface);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-serif);
+}
+
+/* Keep the scrollbar's space reserved so locking scroll (loader, lightbox) never changes the page width. */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -38,6 +54,12 @@ body {
   transition:
     background-color 0.5s ease,
     color 0.5s ease;
+}
+
+/* The "red dot": one small accent, used sparingly like the badge on a camera. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -64,4 +86,29 @@ body {
   .caption-in {
     animation: none;
   }
+}
+
+/*
+ * GSAP wraps the pinned hero in an in-flow "pin-spacer" that inherits its z-index.
+ * The exhibition is tucked under the end of that spacer, so the spacer itself must
+ * never take clicks; the hero section re-enables them for itself (see DslrHero).
+ */
+.pin-spacer:has(> #top) {
+  pointer-events: none;
+}
+
+/* Theme switch: the new theme opens like a lens aperture (see ThemeToggle). */
+.theme-iris,
+.theme-iris *:not([data-theme-icon]) {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
 }

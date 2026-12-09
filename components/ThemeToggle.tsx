@@ -1,11 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { Moon, Sun } from "lucide-react";
 import { usePortfolio, type Theme } from "@/lib/store";
 
+const IRIS_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const IRIS_MS = 500;
+
+/**
+ * Dark / light switch. The new theme opens out of the button like a lens aperture
+ * (a circular clip-path reveal via the View Transitions API), while the icon turns a
+ * crisp half step. Browsers without view transitions, and reduced motion, just switch.
+ */
 export default function ThemeToggle() {
   const theme = usePortfolio((s) => s.theme);
-  const toggleTheme = usePortfolio((s) => s.toggleTheme);
+  const setTheme = usePortfolio((s) => s.setTheme);
+  const [turns, setTurns] = useState(0);
 
   // Pick up the theme the inline script in <head> applied before hydration.
   useEffect(() => {
@@ -14,31 +25,53 @@ export default function ThemeToggle() {
   }, []);
 
   const isDark = theme === "dark";
+  const Icon = isDark ? Sun : Moon;
+
+  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
+    const next: Theme = isDark ? "light" : "dark";
+    setTurns((t) => t + 1);
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduced) {
+      setTheme(next);
+      return;
+    }
+
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    const root = document.documentElement;
+    // No colour fades inside the snapshot: the iris is the transition.
+    root.classList.add("theme-iris");
+    const transition = document.startViewTransition(() => flushSync(() => setTheme(next)));
+    transition.ready
+      .then(() =>
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: IRIS_MS, easing: IRIS_EASE, pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => {});
+    transition.finished.finally(() => root.classList.remove("theme-iris"));
+  };
 
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={toggle}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="group relative grid size-9 place-items-center rounded-full border border-line text-fg transition-colors hover:bg-fg hover:text-bg"
+      className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-fg hover:text-bg"
     >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-4 transition-transform duration-500 group-hover:rotate-45"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
+      <span
         aria-hidden="true"
+        data-theme-icon
+        className="grid place-items-center"
+        style={{ transform: `rotate(${turns * 180}deg)`, transition: `transform ${IRIS_MS}ms ${IRIS_EASE}` }}
       >
-        {isDark ? (
-          <>
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-          </>
-        ) : (
-          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-        )}
-      </svg>
+        <Icon className="size-4" strokeWidth={1.5} />
+      </span>
     </button>
   );
 }
