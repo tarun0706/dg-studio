@@ -69,7 +69,7 @@ export default function ContactPage() {
           </dl>
         </section>
 
-        <section aria-label="Inquiry form" data-reveal="" className="rounded-[2rem] border border-line bg-surface/40 p-6 sm:p-10 lg:p-12">
+        <section aria-label="Inquiry form" data-reveal="" className="min-w-0 rounded-[2rem] border border-line bg-surface/40 p-6 sm:p-10 lg:p-12">
           {/* The URL (?type=&work=) is only known in the browser; the plain form is prerendered meanwhile. */}
           <Suspense fallback={<InquiryForm />}>
             <InquiryFormFromParams />

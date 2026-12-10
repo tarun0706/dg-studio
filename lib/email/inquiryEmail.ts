@@ -15,7 +15,7 @@ export type Inquiry = {
   work: string; // a specific photograph, for print inquiries
 };
 
-const C = {
+export const C = {
   page: "#0b0b0c",
   card: "#141416",
   line: "#2a2a2e",
@@ -23,21 +23,21 @@ const C = {
   muted: "#8d8c87",
   accent: "#e8503f",
 };
-const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
-const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO = "'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace";
+export const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
+export const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+export const MONO = "'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace";
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-function prettyDate(iso: string, when?: string) {
+export function prettyDate(iso: string, when?: string) {
   if (!iso) return when && when !== "date" ? when : "Flexible";
   const d = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 }
 
-function row(label: string, value: string) {
+export function row(label: string, value: string) {
   return `
   <tr>
     <td style="padding:16px 0;border-top:1px solid ${C.line};font-family:${MONO};font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:${C.muted};width:38%;vertical-align:top;">${label}</td>

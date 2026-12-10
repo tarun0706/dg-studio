@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { services } from "@/lib/site";
 import { inquiryEmail, type Inquiry } from "@/lib/email/inquiryEmail";
+import { confirmationEmail } from "@/lib/email/confirmationEmail";
 
 /**
  * POST /api/inquiry — validates the contact form and emails it to the studio
@@ -9,10 +10,22 @@ import { inquiryEmail, type Inquiry } from "@/lib/email/inquiryEmail";
  * Environment (Vercel → Settings → Environment Variables, and .env.local):
  *   RESEND_API_KEY   key from resend.com
  *   INQUIRY_TO       where inquiries land (kept out of the repo on purpose)
- *   INQUIRY_FROM     optional; defaults to Resend's test sender, which can only
- *                    deliver to the Resend account's own address until a domain
- *                    is verified
+ *   INQUIRY_FROM     optional; a sender on a domain verified in Resend, e.g.
+ *                    "DG Studio <hello@yourdomain.com>". Until it is set, mail goes
+ *                    out from Resend's test sender, which can only deliver to the
+ *                    Resend account's own address — so the visitor's confirmation
+ *                    copy is only sent once INQUIRY_FROM is set.
  */
+
+async function send(key: string, payload: Record<string, unknown>) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) console.error("Resend rejected an email:", res.status, await res.text().catch(() => ""));
+  return res.ok;
+}
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const LIMITS = { name: 120, email: 200, vision: 4000, work: 200 };
@@ -76,23 +89,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "The inquiry form isn't connected yet." }, { status: 503 });
   }
 
-  const { subject, html, text } = inquiryEmail(q);
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.INQUIRY_FROM || "DG Studio <onboarding@resend.dev>",
-      to: to.split(",").map((s) => s.trim()),
-      reply_to: q.email,
-      subject,
-      html,
-      text,
-    }),
-  });
+  const verifiedFrom = process.env.INQUIRY_FROM;
+  const from = verifiedFrom || "DG Studio <onboarding@resend.dev>";
+  const studio = to.split(",").map((a) => a.trim());
 
-  if (!res.ok) {
-    console.error("Resend rejected the inquiry:", res.status, await res.text().catch(() => ""));
-    return NextResponse.json({ error: "Couldn't send right now." }, { status: 502 });
+  // 1) To the studio. Replying goes straight to the visitor.
+  const studioMail = inquiryEmail(q);
+  const delivered = await send(key, { from, to: studio, reply_to: q.email, ...studioMail });
+  if (!delivered) return NextResponse.json({ error: "Couldn't send right now." }, { status: 502 });
+
+  // 2) A confirmation copy to the visitor (needs a verified sender domain). Replies reach the studio.
+  let copySent = false;
+  if (verifiedFrom) {
+    copySent = await send(key, { from, to: [q.email], reply_to: studio, ...confirmationEmail(q) });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, copySent });
 }

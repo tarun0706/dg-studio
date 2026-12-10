@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Check, Loader2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { services, type Service } from "@/lib/site";
 import { usePortfolio } from "@/lib/store";
 
@@ -27,7 +27,7 @@ function validate(f: Fields): Errors {
 }
 
 /** Sends the inquiry to /api/inquiry, which emails it to the studio. Throws with a message to show. */
-async function submitInquiry(data: Fields & { company: string }) {
+async function submitInquiry(data: Fields & { company: string }): Promise<{ copySent: boolean }> {
   const res = await fetch("/api/inquiry", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -37,6 +37,8 @@ async function submitInquiry(data: Fields & { company: string }) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new Error(body?.error ?? "Couldn't send right now.");
   }
+  const body = (await res.json().catch(() => ({}))) as { copySent?: boolean };
+  return { copySent: !!body.copySent };
 }
 
 /** Matches `?type=` case-insensitively against the service names ("Print+Inquiry" → "Print Inquiry"). */
@@ -46,15 +48,14 @@ function serviceFrom(param: string | null): Service | "" {
   return services.find((s) => s.toLowerCase() === wanted) ?? "";
 }
 
-const bigInput =
-  "w-full scroll-mt-36 border-b border-line bg-transparent pb-3 font-serif text-2xl outline-none transition-colors duration-300 placeholder:text-muted/45 focus:border-fg aria-[invalid=true]:border-accent sm:text-3xl";
-
-const serviceNotes: Record<Service, string> = {
-  "Portrait Shoot": "Studio or outdoor",
-  Wedding: "Full day, candid",
-  Editorial: "Stories and features",
-  Commercial: "Brands and products",
-  "Print Inquiry": "Fine-art prints",
+/** The headline follows the mode dial. */
+const headlines: Record<Service | "default", [string, string]> = {
+  default: ["Tell me about", "your story."],
+  "Portrait Shoot": ["Tell me about", "your portrait."],
+  Wedding: ["Tell me about", "your day."],
+  Editorial: ["Tell me about", "the story."],
+  Commercial: ["Tell me about", "the brand."],
+  "Print Inquiry": ["Which frame", "should hang?"],
 };
 const timings = ["Flexible", "This month", "In 1–3 months", "Pick a date"] as const;
 
@@ -62,8 +63,7 @@ const todayIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const prettyDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
 const errorText = "mt-2 text-xs text-accent";
 
 export function InquiryForm({ initialService = "", initialWork = "" }: { initialService?: Service | ""; initialWork?: string }) {
@@ -82,6 +82,7 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [failure, setFailure] = useState("");
+  const [copySent, setCopySent] = useState(false);
   const [company, setCompany] = useState(""); // honeypot
 
   // Errors are derived: none until the first submit, then they clear as each field becomes valid.
@@ -100,7 +101,8 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
     }
     setStatus("sending");
     try {
-      await submitInquiry({ ...fields, company });
+      const { copySent } = await submitInquiry({ ...fields, company });
+      setCopySent(copySent);
       setStatus("sent");
       // Bring the confirmation into view (it replaces the taller form), clear of the fixed navbar.
       const box = formRef.current?.parentElement;
@@ -115,22 +117,41 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
 
   if (status === "sent") {
     return (
-      <div role="status" className="caption-in flex min-h-[32rem] flex-col justify-center">
-        <span className="grid size-14 place-items-center rounded-full border border-line">
-          <Check className="size-5 text-accent" aria-hidden="true" />
-        </span>
-        <h2 className="mt-8 font-serif text-5xl leading-none sm:text-6xl">
+      <div role="status" className="caption-in relative flex min-h-[32rem] flex-col justify-center">
+        <span aria-hidden="true" className="vf-corners pointer-events-none absolute -inset-3 sm:-inset-5" />
+        <p className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-muted uppercase">
+          <span className="flex items-center gap-2">
+            <Check className="size-3.5 text-accent" aria-hidden="true" />
+            Frame captured
+          </span>
+          <span>
+            Frame <span className="text-fg">4</span> / 4
+          </span>
+        </p>
+        <h2 className="mt-10 font-serif text-5xl leading-[0.95] sm:text-6xl">
           Thank you, {fields.name.trim().split(" ")[0]}.
+          <br />
+          <span className="text-muted italic">Your inquiry is in.</span>
         </h2>
-        <p className="mt-5 max-w-md leading-relaxed text-muted">
-          Your {fields.service.toLowerCase()} inquiry{fields.work ? ` about “${fields.work}”` : ""} is in. Expect a
-          personal reply at <span className="text-fg">{fields.email}</span> within two working days.
+        <p className="mt-6 max-w-md leading-relaxed text-muted">
+          Your {fields.service.toLowerCase()} inquiry{fields.work ? ` about “${fields.work}”` : ""} reached the studio.
+          {copySent ? (
+            <>
+              {" "}A copy is on its way to <span className="text-fg">{fields.email}</span>, and a personal reply will follow
+              within 48 hours.
+            </>
+          ) : (
+            <>
+              {" "}Expect a personal reply at <span className="text-fg">{fields.email}</span> within 48 hours.
+            </>
+          )}
         </p>
         <button
           type="button"
           onClick={() => {
             setFields({ service: "", name: "", email: "", when: "", date: "", vision: "", work: "" });
             setSubmitted(false);
+            setCopySent(false);
             setStatus("idle");
           }}
           className="mt-10 self-start text-xs tracking-[0.14em] text-muted uppercase underline-offset-4 hover:text-fg hover:underline"
@@ -143,16 +164,34 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
 
   const err = (k: keyof Fields) => (errors[k] ? { "aria-invalid": true, "aria-describedby": `${id}-${k}-error` } : {});
 
-  const done = {
-    service: !!fields.service,
-    you: fields.name.trim().length >= 2 && EMAIL.test(fields.email.trim()),
-    when: !!fields.when,
-    vision: fields.vision.trim().length >= 20,
-  };
+  const done = [
+    !!fields.service,
+    fields.name.trim().length >= 2 && EMAIL.test(fields.email.trim()),
+    fields.when !== "date" || !!fields.date,
+    fields.vision.trim().length >= 20,
+  ];
+  const frame = done.filter(Boolean).length;
   const visionLeft = Math.max(0, 20 - fields.vision.trim().length);
+  const headline = headlines[fields.service || "default"];
+
+  const cycleService = (dir: 1 | -1) => {
+    const i = fields.service ? services.indexOf(fields.service) : dir === 1 ? -1 : 0;
+    set("service", services[(i + dir + services.length) % services.length]);
+  };
+  const cycleWhen = (dir: 1 | -1) => {
+    const i = Math.max(0, timings.indexOf((fields.when || "Flexible") as (typeof timings)[number]));
+    const t = timings[(i + dir + timings.length) % timings.length];
+    const when = t === "Pick a date" ? "date" : t;
+    setFields((f) => ({ ...f, when, date: when === "date" ? f.date : "" }));
+    if (when === "date") setTimeout(() => dateRef.current?.focus(), 60);
+  };
+  const whenLabel = fields.when === "date" ? "Pick a date" : fields.when || "Flexible";
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-14">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="relative">
+      {/* Viewfinder: AF corner brackets around the whole form */}
+      <span aria-hidden="true" className="vf-corners pointer-events-none absolute -inset-3 sm:-inset-5" />
+
       {/* Honeypot for bots: hidden from people and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -161,226 +200,180 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
         </label>
       </div>
 
-      {/* 01 — What */}
-      <fieldset>
-        <Step n={1} done={done.service} as="legend">
-          What are we making?
-        </Step>
-        <div
-          role="radiogroup"
-          aria-label="Service"
-          className="mt-5 grid scroll-mt-36 grid-cols-2 gap-2.5 sm:grid-cols-3"
-          {...err("service")}
-        >
-          {services.map((s, i) => {
-            const selected = fields.service === s;
-            return (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                data-field={i === 0 ? "service" : undefined}
-                onClick={() => set("service", s)}
-                className={`group relative rounded-2xl border px-4 py-3.5 text-left transition-[border-color,background-color,color] duration-500 ${
-                  selected ? "border-fg bg-fg/[0.04] text-fg" : "border-line text-muted hover:border-fg/50 hover:text-fg"
-                }`}
-              >
-                <span className="flex items-center text-sm">
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 rounded-full bg-accent transition-all duration-500 ${selected ? "mr-2 w-1.5 opacity-100" : "mr-0 w-0 opacity-0"}`}
-                  />
-                  {s}
-                </span>
-                <span className="mt-1 block text-[11px] text-muted">{serviceNotes[s]}</span>
-              </button>
-            );
-          })}
-        </div>
-        {errors.service && (
-          <p id={`${id}-service-error`} className={errorText}>
-            {errors.service}
-          </p>
-        )}
-        {fields.work && (
-          <p className="mt-4 flex w-fit items-center gap-3 rounded-full border border-line py-1.5 pr-1.5 pl-4 text-xs">
-            <span className="text-muted">Regarding</span>
-            <span className="font-serif text-base">{fields.work}</span>
+      {/* Top HUD */}
+      <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-muted uppercase">
+        <span className="flex items-center gap-2">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-50 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2 rounded-full bg-accent" />
+          </span>
+          <span className="text-accent">Rec</span>
+          <span>New inquiry</span>
+        </span>
+        <span aria-live="polite" className="tabular-nums">
+          Frame <span className="text-fg">{frame}</span> / 4
+        </span>
+      </div>
+
+      <h2 key={fields.service || "default"} className="caption-in mt-6 font-serif text-4xl leading-[0.95] sm:text-5xl">
+        {headline[0]}
+        <br />
+        <span className="text-muted italic">{headline[1]}</span>
+      </h2>
+
+      {fields.work && (
+        <p className="mt-6 flex w-fit items-center gap-3 rounded-full border border-line py-1.5 pr-1.5 pl-4 text-xs">
+          <span className="text-muted">Regarding</span>
+          <span className="font-serif text-base">{fields.work}</span>
+          <button
+            type="button"
+            onClick={() => set("work", "")}
+            aria-label={`Remove “${fields.work}” from this inquiry`}
+            className="grid size-6 place-items-center rounded-full transition-colors hover:bg-surface"
+          >
+            <X className="size-3" aria-hidden="true" />
+          </button>
+        </p>
+      )}
+
+      <div className="mt-8 border-t border-line">
+        {/* MODE — a dial you click through, like a camera's mode wheel */}
+        <Row label="Mode" error={errors.service} errorId={`${id}-service-error`}>
+          <div role="group" aria-label="Shoot type" className="flex items-center justify-end gap-1">
+            <DialButton label="Previous shoot type" onClick={() => cycleService(-1)} dir="prev" />
             <button
               type="button"
-              onClick={() => set("work", "")}
-              aria-label={`Remove “${fields.work}” from this inquiry`}
-              className="grid size-6 place-items-center rounded-full transition-colors hover:bg-surface"
+              data-field="service"
+              onClick={() => cycleService(1)}
+              aria-describedby={errors.service ? `${id}-service-error` : undefined}
+              className="min-w-0 flex-1 truncate text-center text-sm sm:max-w-[11rem] sm:text-base"
             >
-              <X className="size-3" aria-hidden="true" />
+              <span key={fields.service} aria-live="polite" className={`caption-in inline-block ${fields.service ? "text-fg" : "text-muted"}`}>
+                {fields.service || "Choose"}
+              </span>
             </button>
-          </p>
-        )}
-      </fieldset>
-
-      {/* 02 — Who */}
-      <fieldset>
-        <Step n={2} done={done.you} as="legend">
-          Who&apos;s asking?
-        </Step>
-        <div className="mt-4 grid gap-8 sm:grid-cols-2 sm:gap-6">
-          <div>
-            <label htmlFor={`${id}-name`} className="sr-only">
-              Full name
-            </label>
-            <input
-              id={`${id}-name`}
-              data-field="name"
-              autoComplete="name"
-              value={fields.name}
-              onChange={(e) => set("name", e.target.value)}
-              className={bigInput}
-              placeholder="Your name"
-              {...err("name")}
-            />
-            {errors.name && (
-              <p id={`${id}-name-error`} className={errorText}>
-                {errors.name}
-              </p>
-            )}
+            <DialButton label="Next shoot type" onClick={() => cycleService(1)} dir="next" />
           </div>
-          <div>
-            <label htmlFor={`${id}-email`} className="sr-only">
-              Email
-            </label>
-            <input
-              id={`${id}-email`}
-              data-field="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              value={fields.email}
-              onChange={(e) => set("email", e.target.value)}
-              className={bigInput}
-              placeholder="Email"
-              {...err("email")}
-            />
-            {errors.email && (
-              <p id={`${id}-email-error`} className={errorText}>
-                {errors.email}
-              </p>
-            )}
+          <div aria-hidden="true" className="mt-2 flex justify-end gap-1.5 pr-9">
+            {services.map((s) => (
+              <span
+                key={s}
+                className={`h-0.5 rounded-full transition-all duration-500 ${fields.service === s ? "w-4 bg-accent" : "w-1.5 bg-line"}`}
+              />
+            ))}
           </div>
-        </div>
-      </fieldset>
+        </Row>
 
-      {/* 03 — When */}
-      <fieldset>
-        <Step n={3} done={done.when} as="legend" note="optional">
-          When?
-        </Step>
-        <div role="radiogroup" aria-label="Timing" className="mt-5 flex flex-wrap gap-2">
-          {timings.map((t) => {
-            const selected = t === "Pick a date" ? fields.when === "date" : fields.when === t;
-            return (
-              <button
-                key={t}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => {
-                  const when = t === "Pick a date" ? "date" : selected ? "" : t;
-                  setFields((f) => ({ ...f, when, date: when === "date" ? f.date : "" }));
-                  if (when === "date") setTimeout(() => dateRef.current?.focus(), 60);
-                }}
-                className={`rounded-full border px-4 py-2 text-xs transition-colors duration-300 ${
-                  selected ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg"
-                }`}
-              >
-                {t === "Pick a date" && fields.when === "date" && fields.date ? prettyDate(fields.date) : t}
-              </button>
-            );
-          })}
-        </div>
-        <div
-          className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            fields.when === "date" ? "mt-5 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-          }`}
-        >
-          <div className="overflow-hidden sm:w-1/2 sm:pr-3">
-            <label htmlFor={`${id}-date`} className="sr-only">
-              Preferred date
-            </label>
-            <input
-              ref={dateRef}
-              id={`${id}-date`}
-              data-field="date"
-              type="date"
-              tabIndex={fields.when === "date" ? 0 : -1}
-              // Set on focus, not during render: "today" must come from the visitor's clock.
-              onFocus={(e) => (e.currentTarget.min = todayIso())}
-              value={fields.date}
-              onChange={(e) => set("date", e.target.value)}
-              className={`${bigInput} [color-scheme:inherit]`}
-              {...err("date")}
-            />
+        <Row label="Subject" htmlFor={`${id}-name`} error={errors.name} errorId={`${id}-name-error`}>
+          <input
+            id={`${id}-name`}
+            data-field="name"
+            autoComplete="name"
+            value={fields.name}
+            onChange={(e) => set("name", e.target.value)}
+            className={rowInput}
+            placeholder="Your name"
+            {...err("name")}
+          />
+        </Row>
+
+        <Row label="Contact" htmlFor={`${id}-email`} error={errors.email} errorId={`${id}-email-error`}>
+          <input
+            id={`${id}-email`}
+            data-field="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            value={fields.email}
+            onChange={(e) => set("email", e.target.value)}
+            className={rowInput}
+            placeholder="name@example.com"
+            {...err("email")}
+          />
+        </Row>
+
+        <Row label="Date" error={errors.date} errorId={`${id}-date-error`}>
+          <div role="group" aria-label="Timing" className="flex items-center justify-end gap-1">
+            <DialButton label="Previous timing" onClick={() => cycleWhen(-1)} dir="prev" />
+            <button type="button" onClick={() => cycleWhen(1)} className="min-w-0 flex-1 truncate text-center text-sm sm:max-w-[11rem] sm:text-base">
+              <span key={whenLabel} aria-live="polite" className="caption-in inline-block">
+                {whenLabel}
+              </span>
+            </button>
+            <DialButton label="Next timing" onClick={() => cycleWhen(1)} dir="next" />
           </div>
-        </div>
-        {errors.date && (
-          <p id={`${id}-date-error`} className={errorText}>
-            {errors.date}
-          </p>
-        )}
-      </fieldset>
+          <div
+            className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              fields.when === "date" ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="flex justify-end overflow-hidden">
+              <label htmlFor={`${id}-date`} className="sr-only">
+                Preferred date
+              </label>
+              <input
+                ref={dateRef}
+                id={`${id}-date`}
+                data-field="date"
+                type="date"
+                tabIndex={fields.when === "date" ? 0 : -1}
+                // Set on focus, not during render: "today" must come from the visitor's clock.
+                onFocus={(e) => (e.currentTarget.min = todayIso())}
+                value={fields.date}
+                onChange={(e) => set("date", e.target.value)}
+                className="bg-transparent text-right font-mono text-sm tracking-[0.1em] outline-none [color-scheme:inherit]"
+                {...err("date")}
+              />
+            </div>
+          </div>
+        </Row>
 
-      {/* 04 — Vision */}
-      <fieldset>
-        <Step n={4} done={done.vision} as="legend">
-          The vision
-        </Step>
-        <label htmlFor={`${id}-vision`} className="sr-only">
-          Project vision
-        </label>
-        <textarea
-          id={`${id}-vision`}
-          data-field="vision"
-          rows={4}
-          value={fields.vision}
-          onChange={(e) => set("vision", e.target.value)}
-          className={`${bigInput} mt-4 resize-none text-xl leading-relaxed sm:text-2xl`}
-          placeholder="Mood, place, the moments you don’t want to miss…"
-          {...err("vision")}
-        />
-        {errors.vision ? (
-          <p id={`${id}-vision-error`} className={errorText}>
-            {errors.vision}
-          </p>
-        ) : (
-          <p className="mt-2 font-mono text-[10px] tracking-[0.16em] text-muted uppercase" aria-live="polite">
-            {visionLeft > 0 ? `${visionLeft} more characters` : "Perfect — that helps a lot"}
-          </p>
-        )}
-      </fieldset>
+        <div className="border-b border-line py-4">
+          <div className="flex items-baseline justify-between">
+            <label htmlFor={`${id}-vision`} className={rowLabel}>
+              Notes
+            </label>
+            <span className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase" aria-live="polite">
+              {visionLeft > 0 ? `${visionLeft} more` : "In focus"}
+            </span>
+          </div>
+          <textarea
+            id={`${id}-vision`}
+            data-field="vision"
+            rows={4}
+            value={fields.vision}
+            onChange={(e) => set("vision", e.target.value)}
+            className="mt-3 w-full scroll-mt-36 resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-muted/50"
+            placeholder="Mood, place, the moments you don’t want to miss…"
+            {...err("vision")}
+          />
+          {errors.vision && (
+            <p id={`${id}-vision-error`} className={errorText}>
+              {errors.vision}
+            </p>
+          )}
+        </div>
+      </div>
 
       {status === "failed" && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="mt-6 text-sm text-accent">
           {failure || "Something went wrong sending your inquiry."} Your details are still here — try again in a moment.
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-5 border-t border-line pt-8">
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          className="inline-flex items-center gap-2 rounded-full bg-fg px-7 py-3.5 text-xs tracking-[0.14em] text-bg uppercase transition-colors duration-300 hover:bg-accent hover:text-white disabled:opacity-60"
-        >
-          {status === "sending" ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              Sending…
-            </>
-          ) : (
-            <>
-              Send inquiry
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </>
-          )}
+      {/* Shutter release */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
+        <button type="submit" disabled={status === "sending"} className="group flex items-center gap-4 disabled:opacity-70">
+          <span className="grid size-14 place-items-center rounded-full border-2 border-fg transition-transform duration-300 group-active:scale-95">
+            <span
+              className={`rounded-full bg-accent transition-all duration-300 ${
+                status === "sending" ? "size-4 animate-pulse" : "size-10 group-hover:size-8"
+              }`}
+            />
+          </span>
+          <span className="font-mono text-[11px] tracking-[0.2em] uppercase">
+            {status === "sending" ? "Sending…" : "Press to send"}
+          </span>
         </button>
         <p className="font-mono text-[10px] tracking-[0.18em] text-muted uppercase">Personal reply within 48 hrs</p>
       </div>
@@ -388,27 +381,56 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
   );
 }
 
-/** Step heading: "01 / 04  What are we making?" — the number turns red once the step is filled. */
-function Step({
-  n,
-  done,
-  note,
+const rowLabel = "font-mono text-[10px] tracking-[0.2em] text-muted uppercase";
+const rowInput =
+  "w-full scroll-mt-36 bg-transparent text-right text-sm outline-none placeholder:text-muted/50 sm:text-base aria-[invalid=true]:text-accent";
+
+/** One settings row: mono label on the left, control on the right, error under it. */
+function Row({
+  label,
+  htmlFor,
+  error,
+  errorId,
   children,
 }: {
-  n: number;
-  done: boolean;
-  note?: string;
-  as: "legend";
+  label: string;
+  htmlFor?: string;
+  error?: string;
+  errorId: string;
   children: React.ReactNode;
 }) {
   return (
-    <legend className="flex items-baseline gap-3">
-      <span className="font-mono text-[11px] tracking-[0.16em] text-muted tabular-nums">
-        <span className={`transition-colors duration-500 ${done ? "text-accent" : ""}`}>{String(n).padStart(2, "0")}</span> / 04
-      </span>
-      <span className="font-serif text-2xl leading-none sm:text-3xl">{children}</span>
-      {note && <span className="text-[11px] text-muted">({note})</span>}
-    </legend>
+    <div className={`border-b py-4 transition-colors duration-300 ${error ? "border-accent/60" : "border-line"} focus-within:border-fg/40`}>
+      <div className="flex items-center gap-4">
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className={`${rowLabel} w-16 shrink-0 sm:w-20`}>
+            {label}
+          </label>
+        ) : (
+          <span className={`${rowLabel} w-16 shrink-0 sm:w-20`}>{label}</span>
+        )}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+      {error && (
+        <p id={errorId} className={`${errorText} text-right`}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function DialButton({ label, onClick, dir }: { label: string; onClick: () => void; dir: "prev" | "next" }) {
+  const Icon = dir === "prev" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-fg/5 hover:text-fg"
+    >
+      <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+    </button>
   );
 }
 
