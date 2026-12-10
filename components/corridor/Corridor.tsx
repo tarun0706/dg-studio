@@ -128,6 +128,16 @@ export default function Corridor() {
         }
       };
 
+      // Phones: native momentum can fling through the whole hall in one swipe, which reads
+      // as a jump. Settle each swipe on the nearest picture (in the swipe's direction).
+      const total = lead + walk;
+      const stations = [
+        0,
+        ...Array.from({ length: count }, (_, i) => (lead + (walk * (i + 1.09)) / walkLength(count)) / total),
+        1,
+      ];
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+
       corridorMotion.progress = 0;
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -138,6 +148,9 @@ export default function Corridor() {
           pin: true,
           scrub: 1,
           invalidateOnRefresh: true,
+          snap: touch
+            ? { snapTo: stations, directional: true, inertia: false, delay: 0.12, duration: { min: 0.25, max: 0.7 }, ease: "power2.inOut" }
+            : undefined,
           // The pin starts as the lens iris opens, so from here on the corridor is on screen
           // (also after a jump, when the hero's own scroll callbacks may not have fired).
           onToggle: (self) => setPinned(self.isActive),
@@ -230,8 +243,14 @@ export default function Corridor() {
               </CanvasBoundary>
             </div>
 
-            {/* HUD: kept to the edges so it never covers a frame */}
-            <div className="pointer-events-none absolute inset-0">
+            {/* HUD: kept to the edges so it never covers a frame. Hidden until the lens opens:
+                on phones the hero (svh tall) doesn't reach the bottom of the screen while the
+                browser bars are hidden, and the HUD would peek out under the camera. */}
+            <div
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+                pinned || !heroCovering ? "opacity-100" : "invisible opacity-0"
+              }`}
+            >
               {/* Title + filters */}
               <div className="absolute top-20 left-4 sm:top-24 sm:left-8">
                 <p className="flex items-center gap-2 text-[10px] tracking-[0.24em] text-muted uppercase">
