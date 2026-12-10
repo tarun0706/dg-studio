@@ -207,13 +207,16 @@ export default function Corridor() {
   return (
     <div
       ref={wrapper}
+      // Phones: the hero and the walk are 100lvh tall (the screen with the browser bars hidden),
+      // so neither leaves an empty strip at the bottom while scrolling; the margins below keep
+      // the iris and the corridor pin in step with the hero's pin (which is 100lvh + 170%).
       // Walk: tucks under the last 134svh of the hero's pin, so the lens iris opens onto the
       // corridor. Grid: a sheet that slides up over the pinned hero and covers it completely by
       // the time the pin ends, so the lens never shows over the masonry.
       className={
         view === "walk"
-          ? "relative z-0 motion-safe:-mt-[134svh]"
-          : "relative z-20 bg-bg motion-safe:-mt-[100svh] motion-safe:rounded-t-[2rem] motion-safe:shadow-[0_-24px_60px_rgb(0_0_0/0.28)]"
+          ? "relative z-0 motion-safe:-mt-[calc(100lvh+34svh)]"
+          : "relative z-20 bg-bg motion-safe:-mt-[100lvh] motion-safe:rounded-t-[2rem] motion-safe:shadow-[0_-24px_60px_rgb(0_0_0/0.28)]"
       }
     >
       {/* Anchor for "Scroll to enter the lens": where the exhibition is fully revealed. */}
@@ -231,7 +234,7 @@ export default function Corridor() {
           <section
             ref={section}
             aria-labelledby="exhibition-title"
-            className="relative h-svh w-full overflow-hidden bg-bg"
+            className="relative h-lvh w-full overflow-hidden bg-bg"
           >
             <div aria-hidden="true" className="absolute inset-0">
               <CanvasBoundary fallback={null} onError={() => setFailed(true)}>
@@ -247,7 +250,8 @@ export default function Corridor() {
                 on phones the hero (svh tall) doesn't reach the bottom of the screen while the
                 browser bars are hidden, and the HUD would peek out under the camera. */}
             <div
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+              // Sized to the screen with the browser bars showing, so the bottom controls stay visible.
+              className={`pointer-events-none absolute inset-x-0 top-0 h-svh transition-opacity duration-500 ${
                 pinned || !heroCovering ? "opacity-100" : "invisible opacity-0"
               }`}
             >
@@ -259,12 +263,12 @@ export default function Corridor() {
                 </p>
                 <h2
                   id="exhibition-title"
-                  className="mt-2 font-serif text-4xl leading-none sm:text-5xl"
+                  className="mt-2 font-serif text-3xl leading-none sm:text-5xl"
                 >
                   {categoryLabels[category]}
                 </h2>
                 {/* Below lg the gallery switch isn't in the navbar, so it sits here. */}
-                <div className="pointer-events-auto mt-4 lg:hidden">
+                <div className="pointer-events-auto mt-3 sm:mt-4 lg:hidden">
                   <CategorySwitch />
                 </div>
                 {category === "photography" && (
@@ -274,13 +278,14 @@ export default function Corridor() {
                     value={filter}
                     onChange={setFilter}
                     size="sm"
-                    className="pointer-events-auto mt-4 max-w-[70vw] sm:mt-5"
+                    className="pointer-events-auto mt-2.5 max-w-[calc(100vw-2rem)] sm:mt-5 sm:max-w-[70vw]"
                   />
                 )}
               </div>
 
-              {/* Depth meter: a slim rail on the far right edge */}
-              <div className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col items-center gap-2.5 font-mono text-[9px] tracking-[0.18em] text-muted sm:right-4">
+              {/* Depth meter: a slim rail on the far right edge. Phones skip it: there it sits over
+                  the frames, and the caption already counts the pictures. */}
+              <div className="absolute top-1/2 right-3 hidden -translate-y-1/2 flex-col sm:flex items-center gap-2.5 font-mono text-[9px] tracking-[0.18em] text-muted sm:right-4">
                 <span className="[writing-mode:vertical-rl]">DEPTH</span>
                 <span
                   ref={depthText}

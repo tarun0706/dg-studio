@@ -143,7 +143,7 @@ export default function DslrHero() {
       ref={root}
       id="top"
       aria-labelledby="hero-title"
-      className="pointer-events-auto relative z-10 h-svh w-full overflow-hidden"
+      className="pointer-events-auto relative z-10 h-svh w-full overflow-hidden motion-safe:h-lvh"
       style={
         {
           "--iris": "-1px",
@@ -199,7 +199,7 @@ export default function DslrHero() {
           <p className="hero-chrome">DG Studio</p>
           <p className="hero-chrome text-right">Photographer · Surat</p>
         </div>
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1600px] items-end justify-between gap-6 px-4 pb-8 sm:px-8 sm:pb-10">
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1600px] items-end motion-safe:bottom-[calc(100lvh-100svh)] justify-between gap-6 px-4 pb-8 sm:px-8 sm:pb-10">
           <p className="hero-chrome max-w-xs text-sm leading-relaxed text-muted">
             Editorial, portrait, street and wedding photography — quiet, honest, made to last.
           </p>
