@@ -2,29 +2,28 @@ import { NextResponse } from "next/server";
 import { services } from "@/lib/site";
 import { inquiryEmail, type Inquiry } from "@/lib/email/inquiryEmail";
 import { confirmationEmail } from "@/lib/email/confirmationEmail";
+import nodemailer, { type Transporter } from "nodemailer";
 
 /**
- * POST /api/inquiry — validates the contact form and emails it to the studio
- * through Resend's HTTP API (no SDK needed).
+ * POST /api/inquiry — validates the contact form, emails it to the studio and
+ * sends the visitor a confirmation copy, through Gmail (SMTP + App Password).
  *
  * Environment (Vercel → Settings → Environment Variables, and .env.local):
- *   RESEND_API_KEY   key from resend.com
- *   INQUIRY_TO       where inquiries land (kept out of the repo on purpose)
- *   INQUIRY_FROM     optional; a sender on a domain verified in Resend, e.g.
- *                    "DG Studio <hello@yourdomain.com>". Until it is set, mail goes
- *                    out from Resend's test sender, which can only deliver to the
- *                    Resend account's own address — so the visitor's confirmation
- *                    copy is only sent once INQUIRY_FROM is set.
+ *   GMAIL_USER           the Gmail address that sends the mail
+ *   GMAIL_APP_PASSWORD   16-character App Password (myaccount.google.com/apppasswords)
+ *   CONTACT_TO_EMAIL     where inquiries land; defaults to GMAIL_USER
+ * None of these live in the repo.
  */
 
-async function send(key: string, payload: Record<string, unknown>) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+let transporter: Transporter | null = null;
+function mailer(user: string, pass: string) {
+  transporter ??= nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user, pass: pass.replace(/\s+/g, "") }, // Google shows the password in groups of four
   });
-  if (!res.ok) console.error("Resend rejected an email:", res.status, await res.text().catch(() => ""));
-  return res.ok;
+  return transporter;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -82,26 +81,33 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Some details are missing or invalid." }, { status: 422 });
   }
 
-  const key = process.env.RESEND_API_KEY;
-  const to = process.env.INQUIRY_TO;
-  if (!key || !to) {
-    console.error("Inquiry not sent: RESEND_API_KEY or INQUIRY_TO is not set.");
+  const user = process.env.GMAIL_USER?.trim();
+  const pass = process.env.GMAIL_APP_PASSWORD?.trim();
+  const to = process.env.CONTACT_TO_EMAIL?.trim() || user;
+  if (!user || !pass || !to) {
+    console.error("Inquiry not sent: GMAIL_USER or GMAIL_APP_PASSWORD is not set.");
     return NextResponse.json({ error: "The inquiry form isn't connected yet." }, { status: 503 });
   }
 
-  const verifiedFrom = process.env.INQUIRY_FROM;
-  const from = verifiedFrom || "DG Studio <onboarding@resend.dev>";
-  const studio = to.split(",").map((a) => a.trim());
+  const smtp = mailer(user, pass);
+  const from = { name: "DG Studio", address: user };
 
   // 1) To the studio. Replying goes straight to the visitor.
-  const studioMail = inquiryEmail(q);
-  const delivered = await send(key, { from, to: studio, reply_to: q.email, ...studioMail });
-  if (!delivered) return NextResponse.json({ error: "Couldn't send right now." }, { status: 502 });
+  try {
+    await smtp.sendMail({ from, to, replyTo: { name: q.name, address: q.email }, ...inquiryEmail(q) });
+  } catch (e) {
+    console.error("Gmail refused the studio email:", e);
+    return NextResponse.json({ error: "Couldn't send right now." }, { status: 502 });
+  }
 
-  // 2) A confirmation copy to the visitor (needs a verified sender domain). Replies reach the studio.
+  // 2) A confirmation copy to the visitor. Replies reach the studio. A failure here
+  //    doesn't fail the inquiry — the studio already has it.
   let copySent = false;
-  if (verifiedFrom) {
-    copySent = await send(key, { from, to: [q.email], reply_to: studio, ...confirmationEmail(q) });
+  try {
+    await smtp.sendMail({ from, to: q.email, replyTo: to, ...confirmationEmail(q) });
+    copySent = true;
+  } catch (e) {
+    console.error("Gmail refused the confirmation email:", e);
   }
   return NextResponse.json({ ok: true, copySent });
 }
