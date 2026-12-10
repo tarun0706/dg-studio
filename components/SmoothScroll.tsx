@@ -27,6 +27,10 @@ export default function SmoothScroll() {
   }, [pathname]);
 
   useEffect(() => {
+    // Mobile browsers resize the viewport as the address bar shows / hides while scrolling;
+    // re-measuring every pin then makes the page jump. Real resizes still refresh.
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const onPointer = (e: PointerEvent) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
@@ -41,7 +45,12 @@ export default function SmoothScroll() {
       autoRaf: false,
       lerp: 0.08,
       smoothWheel: true,
-      syncTouch: true,
+      // Phones keep their own native touch scrolling: taking it over (syncTouch) broke
+      // pull-to-refresh, flung the page back past the corridor into the hero, and made
+      // the end of a pin feel stuck.
+      syncTouch: false,
+      // Scrollable panels (lightbox, certificate viewer, mobile menu) scroll natively.
+      prevent: (node) => node.closest("dialog, [data-lenis-prevent]") !== null,
       anchors: true,
     });
     lenis.on("scroll", ScrollTrigger.update);

@@ -33,8 +33,6 @@ const CorridorScene = dynamic(() => import("./CorridorScene"), { ssr: false });
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Phones open on the grid (thumb-friendly); the walk is one tap away. */
-const MOBILE = "(max-width: 767px)";
 /** Reduced motion only gets the grid: the walk is a scroll-driven camera move. */
 const REDUCED = "(prefers-reduced-motion: reduce)";
 /** Lighter 3D below desktop widths. */
@@ -82,14 +80,13 @@ export default function Corridor() {
   const count = exhibits.length;
 
   const webgl = useWebGL();
-  const mobile = useMediaQuery(MOBILE);
   const reduced = useMediaQuery(REDUCED);
   const compact = useMediaQuery(COMPACT) === true;
   const [failed, setFailed] = useState(false);
-  // The visitor's own pick; until then phones get the grid and larger screens the walk.
+  // The visitor's own pick; until then everyone starts with the walk.
   const [choice, setChoice] = useState<ViewMode | null>(null);
   const canWalk = webgl === true && reduced === false && !failed;
-  const wanted = choice ?? (mobile === false ? "corridor" : "grid");
+  const wanted = choice ?? "corridor";
   // An empty exhibition (no photos added yet) shows the grid's empty state instead of a bare hall.
   const view = canWalk && wanted === "corridor" && count > 0 ? "walk" : "grid";
 
@@ -246,6 +243,10 @@ export default function Corridor() {
                 >
                   {categoryLabels[category]}
                 </h2>
+                {/* Below lg the gallery switch isn't in the navbar, so it sits here. */}
+                <div className="pointer-events-auto mt-4 lg:hidden">
+                  <CategorySwitch />
+                </div>
                 {category === "photography" && (
                   <div
                     role="radiogroup"

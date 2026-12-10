@@ -89,13 +89,13 @@ export default function Lightbox() {
       onKeyDown={onKeyDown}
       // Esc (native "cancel") and any other native close route back to the store.
       onClose={close}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-bg/90 p-0 text-fg backdrop-blur-2xl backdrop:bg-black/60 open:flex open:flex-col md:open:flex-row"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-bg/90 p-0 text-fg backdrop-blur-2xl backdrop:bg-black/60 open:flex open:flex-col max-md:overflow-y-auto md:open:flex-row"
     >
       {item && (
         <>
           {/* Image, uncropped. Clicking the empty space around it closes the viewer. */}
           <div
-            className="relative min-h-[50svh] flex-1"
+            className="relative h-[62svh] shrink-0 md:h-auto md:flex-1"
             onClick={(e) => {
               if (e.target === e.currentTarget) close();
             }}
@@ -120,7 +120,7 @@ export default function Lightbox() {
           </div>
 
           {/* Glass sidebar */}
-          <aside className="flex max-h-[50svh] shrink-0 flex-col overflow-y-auto border-t border-line bg-surface/50 backdrop-blur-2xl md:max-h-none md:w-[24rem] md:border-t-0 md:border-l xl:w-[27rem]">
+          <aside className="flex shrink-0 flex-col border-t md:overflow-y-auto border-line bg-surface/50 backdrop-blur-2xl md:max-h-none md:w-[24rem] md:border-t-0 md:border-l xl:w-[27rem]">
             <div className="flex items-center justify-between px-6 pt-5 sm:px-8 md:pt-8">
               <p className="font-mono text-[11px] tracking-[0.2em] text-muted">
                 {pad(index + 1)} / {pad(list.length)}

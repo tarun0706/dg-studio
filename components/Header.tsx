@@ -86,6 +86,7 @@ export default function Header() {
       {menuOpen && (
         <div
           id="mobile-menu"
+          data-lenis-prevent
           className="caption-in mx-auto mt-2 max-h-[calc(100svh-6rem)] max-w-[1600px] overflow-y-auto rounded-3xl border border-line bg-bg/97 p-2 shadow-[0_18px_50px_rgb(0_0_0/0.35)] backdrop-blur-2xl lg:hidden"
         >
           <ul>
