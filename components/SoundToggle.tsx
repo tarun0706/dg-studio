@@ -1,27 +1,38 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Volume2, VolumeX } from "lucide-react";
-import { playShutter, setSoundOn, soundOn, subscribeSound } from "@/lib/shutter";
+import { setSoundOn, playShutter, soundOn, subscribeSound } from "@/lib/shutter";
 
-/** Mutes / unmutes the shutter click. Turning it on plays one so you hear it. */
+/**
+ * "Sound on / off" switch for the shutter click, in the footer. Turning it on
+ * plays one release so you hear it; turning it off stays silent.
+ */
 export default function SoundToggle() {
   const on = useSyncExternalStore(subscribeSound, soundOn, () => true);
-  const Icon = on ? Volume2 : VolumeX;
 
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={on}
       data-no-shutter
       onClick={() => {
         setSoundOn(!on);
-        if (!on) playShutter();
+        if (!on) playShutter(true);
       }}
-      aria-pressed={on}
-      aria-label={on ? "Mute shutter sound" : "Turn on shutter sound"}
-      className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-fg hover:text-bg"
+      className="group inline-flex items-center gap-2.5 text-[11px] tracking-[0.18em] text-muted uppercase transition-colors hover:text-fg"
     >
-      <Icon aria-hidden="true" className="size-4" strokeWidth={1.5} />
+      {/* Equaliser bars: dancing when on, flat when off */}
+      <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className={`w-[2px] rounded-full bg-current ${on ? "sound-bar" : "h-[2px]"}`}
+            style={on ? { animationDelay: `${i * -0.22}s` } : undefined}
+          />
+        ))}
+      </span>
+      Sound <span className="text-fg">{on ? "On" : "Off"}</span>
     </button>
   );
 }

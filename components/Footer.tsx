@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { navLinks, site } from "@/lib/site";
+import SoundToggle from "./SoundToggle";
 
 const MODEL_URL = "https://sketchfab.com/3d-models/canon-eos-5d-mark-iv-33001ed6f05042d89ac8690ffaaed0a4";
 const AUTHOR_URL = "https://sketchfab.com/ocbsketch";
@@ -78,7 +79,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-20 flex flex-col gap-3 border-t border-line pt-6 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 {site.name}. All images © the artist.</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <p>© 2026 {site.name}. All images © the artist.</p>
+            <SoundToggle />
+          </div>
           {/* Required attribution for the CC BY 4.0 camera model used in the homepage hero */}
           <p>
             3D Camera Model:{" "}

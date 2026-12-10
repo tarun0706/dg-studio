@@ -81,8 +81,8 @@ function thump(c: AudioContext, t: number) {
 }
 
 /** Play one shutter release (call from a user gesture). */
-export function playShutter() {
-  if (!soundOn()) return;
+export function playShutter(force = false) {
+  if (!force && !soundOn()) return;
   const now = performance.now();
   if (now - lastAt < 70) return; // one release per click, even with nested handlers
   lastAt = now;

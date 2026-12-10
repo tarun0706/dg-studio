@@ -8,7 +8,6 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navLinks } from "@/lib/site";
 import CategorySwitch from "./CategorySwitch";
 import ThemeToggle from "./ThemeToggle";
-import SoundToggle from "./SoundToggle";
 
 export default function Header() {
   const pathname = usePathname();
@@ -59,8 +58,7 @@ export default function Header() {
               );
             })}
           </ul>
-          <div className="hidden items-center gap-2 sm:flex">
-            <SoundToggle />
+          <div className="hidden sm:block">
             <ThemeToggle />
           </div>
           <Link
@@ -109,9 +107,7 @@ export default function Header() {
           <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line px-2 pt-3 pb-1">
             {isHome ? <CategorySwitch /> : <span />}
             <div className="flex items-center gap-2 text-[10px] tracking-[0.16em] text-muted uppercase sm:hidden">
-              Sound
-              <SoundToggle />
-              <span className="ml-2">Theme</span>
+              Theme
               <ThemeToggle />
             </div>
           </div>

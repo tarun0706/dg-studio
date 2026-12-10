@@ -5,15 +5,15 @@ import { playShutter } from "@/lib/shutter";
 
 const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], [role="radio"], label[for], select, summary';
 
-/** Plays the shutter sound whenever something clickable (or a 3D frame) is pressed. */
+/** Plays the shutter sound on every click or tap anywhere, and on Enter / Space on controls. */
 export default function ShutterSound() {
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       const el = e.target as Element | null;
       if (el?.closest("[data-no-shutter]")) return;
-      // A frame in the 3D corridor sets the body cursor while hovered.
-      if (el?.closest(CLICKABLE) || document.body.style.cursor === "pointer") playShutter();
+      // Every click anywhere on the page fires the shutter.
+      playShutter();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" && e.key !== " ") return;
