@@ -23,7 +23,8 @@
   --line: rgb(236 235 230 / 0.12);
   --surface: #1c1c1f;
   --spot: rgb(150 165 210 / 0.14);
-  --frame: #0a0a0b;
+  /* Lifted off the near-black page so frames read as frames (see .gallery-frame). */
+  --frame: #2e2e33;
   --mat: #efece5;
   --accent: #e8503f;
   color-scheme: dark;
@@ -111,4 +112,15 @@ body {
 
 ::view-transition-new(root) {
   z-index: 2;
+}
+
+/*
+ * Gallery frame: in the dark theme a black frame would vanish into the page, so it gets
+ * a lifted charcoal tone, a fine light edge (like a spotlit moulding) and a deeper shadow.
+ */
+[data-theme="dark"] .gallery-frame {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 0 0 1px rgb(0 0 0 / 0.6),
+    0 24px 50px -20px rgb(0 0 0 / 0.95);
 }

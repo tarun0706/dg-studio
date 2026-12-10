@@ -67,7 +67,7 @@ export default function Certificates({ items }: { items: CertificateWithImage[] 
               className="group block w-full text-left"
             >
               {/* Framed and matted, like the artwork grid */}
-              <span className="block border-[6px] border-frame bg-mat p-[9%] shadow-[0_18px_40px_-22px_rgb(0_0_0/0.55)] transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:shadow-[0_28px_50px_-24px_rgb(0_0_0/0.6)]">
+              <span className="gallery-frame block border-[6px] border-frame bg-mat p-[9%] shadow-[0_18px_40px_-22px_rgb(0_0_0/0.55)] transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:shadow-[0_28px_50px_-24px_rgb(0_0_0/0.6)]">
                 <span className="relative block aspect-[1.414/1] overflow-hidden shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]">
                   {c.hasImage ? (
                     <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw" className="object-cover" />
@@ -129,7 +129,7 @@ export default function Certificates({ items }: { items: CertificateWithImage[] 
                 </button>
                 <div
                   key={cert.id}
-                  className="caption-in relative aspect-[1.414/1] max-h-[68vh] w-full border-[8px] border-frame bg-mat shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)]"
+                  className="gallery-frame caption-in relative aspect-[1.414/1] max-h-[68vh] w-full border-[8px] border-frame bg-mat shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)]"
                 >
                   {cert.hasImage ? (
                     <Image src={cert.image} alt={`${cert.title}, ${cert.issuer}, ${cert.year}`} fill sizes="90vw" className="object-contain" />

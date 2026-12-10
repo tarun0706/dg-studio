@@ -53,7 +53,7 @@ function ArtCard({ item, onOpen }: { item: ArtItem; onOpen: () => void }) {
         className="group flex aspect-square w-full items-center justify-center bg-surface/60 p-[9%] transition-colors duration-500 hover:bg-surface"
       >
         {/* Frame → mat → artwork */}
-        <span className="block border-[6px] border-frame bg-mat p-[7%] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5">
+        <span className="gallery-frame block border-[6px] border-frame bg-mat p-[7%] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5">
           <Image
             src={item.src}
             alt={`${item.title}, ${item.medium}`}
