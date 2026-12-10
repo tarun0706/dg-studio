@@ -11,22 +11,14 @@ import { usePortfolio } from "@/lib/store";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 function details(item: GalleryItem): [string, string][] {
-  const rows: [string, string | number | undefined][] =
-    item.kind === "photo"
-      ? [
-          ["Camera", item.camera],
-          ["Lens", item.lens],
-          ["Exposure", item.settings],
-          ["Location", item.location],
-          ["Genre", item.genre],
-          ["Year", item.year],
-        ]
-      : [
-          ["Medium", item.medium],
-          ["Dimensions", item.dimensions],
-          ["Edition", item.edition],
-          ["Year", item.year],
-        ];
+  const rows: [string, string | number | undefined][] = [
+    ["Camera", item.camera],
+    ["Lens", item.lens],
+    ["Exposure", item.settings],
+    ["Location", item.location],
+    ["Genre", item.genre],
+    ["Year", item.year],
+  ];
   // Details that haven't been filled in yet are left out.
   return rows.filter((r): r is [string, string | number] => r[1] !== undefined && r[1] !== "").map(([k, v]) => [k, String(v)]);
 }
@@ -112,7 +104,7 @@ export default function Lightbox() {
               <Image
                 key={item.id}
                 src={item.src}
-                alt={item.kind === "photo" ? `${item.title}, ${item.genre.toLowerCase()} photograph` : `${item.title}, ${item.medium}`}
+                alt={`${item.title}, ${item.genre.toLowerCase()} photograph`}
                 fill
                 sizes="(min-width: 768px) 70vw, 100vw"
                 unoptimized={item.src.endsWith(".svg")}
@@ -141,7 +133,7 @@ export default function Lightbox() {
             <div key={`${item.id}-info`} className="caption-in flex flex-1 flex-col px-6 pt-6 pb-6 sm:px-8 md:pt-12 md:pb-8">
               <p className="flex items-center gap-2 text-[10px] tracking-[0.22em] text-muted uppercase">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-                {item.kind === "photo" ? "Photography" : "Artwork"}
+                {item.genre === "Wedding" ? "Wedding" : "Photography"}
               </p>
               <h2 className="mt-4 font-serif text-4xl leading-[0.95] sm:text-5xl">{item.title}</h2>
               <p className="mt-5 text-sm leading-relaxed text-muted">{itemStory(item)}</p>
@@ -157,11 +149,11 @@ export default function Lightbox() {
 
               <div className="mt-auto pt-8">
                 <Link
-                  href={inquiryHref("Print Inquiry", item.title)}
+                  href={item.genre === "Wedding" ? inquiryHref("Wedding") : inquiryHref("Print Inquiry", item.title)}
                   onClick={close}
                   className="flex items-center justify-center gap-2 rounded-full bg-fg px-5 py-3.5 text-xs tracking-[0.12em] text-bg uppercase transition-colors duration-300 hover:bg-accent hover:text-white"
                 >
-                  Inquire About Print
+                  {item.genre === "Wedding" ? "Book Your Wedding" : "Inquire About Print"}
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Link>
                 <p className="mt-3 hidden text-center text-[11px] text-muted md:block">← → to browse · Esc to close</p>

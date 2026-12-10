@@ -66,7 +66,7 @@ export default function Certificates({ items }: { items: CertificateWithImage[] 
               aria-label={`View certificate: ${c.title}, ${c.issuer}, ${c.year}`}
               className="group block w-full text-left"
             >
-              {/* Framed and matted, like the artwork grid */}
+              {/* Framed and matted, like a print on the wall */}
               <span className="gallery-frame block border-[6px] border-frame bg-mat p-[9%] shadow-[0_18px_40px_-22px_rgb(0_0_0/0.55)] transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:shadow-[0_28px_50px_-24px_rgb(0_0_0/0.6)]">
                 <span className="relative block aspect-[1.414/1] overflow-hidden shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]">
                   {c.hasImage ? (

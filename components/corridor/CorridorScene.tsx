@@ -25,8 +25,8 @@ import { usePortfolio, type Theme } from "@/lib/store";
 const { damp } = THREE.MathUtils;
 
 // Fetch every exhibit image as soon as the corridor code loads, so walking (or switching
-// Photography / Artwork) never waits on the network.
-for (const item of [...galleries.photography, ...galleries.artwork]) useTexture.preload(item.texture ?? item.src);
+// Photography / Wedding) never waits on the network.
+for (const item of [...galleries.photography, ...galleries.wedding]) useTexture.preload(item.texture ?? item.src);
 
 /* ------------------------------------------------------------------ */
 /* Theme: every colour and light level eases between the two looks     */
@@ -572,9 +572,9 @@ function Hall({ count, look, compact }: { count: number; look: Look; compact: bo
 
 type FrameStyle = "black" | "walnut" | "gold";
 
-/** Three museum frames, alternating down the hall; walnut leads in the artwork show. */
+/** Three museum frames, alternating down the hall; gold leads in the wedding show. */
 function frameStyle(item: GalleryItem, index: number): FrameStyle {
-  if (item.kind === "art") return (["walnut", "gold", "walnut", "black"] as const)[index % 4];
+  if (item.genre === "Wedding") return (["gold", "walnut", "gold", "black"] as const)[index % 4];
   return (["black", "walnut", "gold"] as const)[index % 3];
 }
 
@@ -586,7 +586,7 @@ const FRAMES: Record<FrameStyle, { border: number; depth: number; lip: number }>
 
 /** Size of the picture itself, keeping its real aspect ratio (never cropped). */
 function pictureSize(item: GalleryItem): [number, number] {
-  const maxW = item.kind === "photo" ? 2.1 : 2.2;
+  const maxW = 2.1;
   const maxH = 1.85;
   const s = Math.min(maxW / item.width, maxH / item.height);
   return [item.width * s, item.height * s];
@@ -613,7 +613,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "01 / BLINDFOLDED DEVI • STREET" (the camera, once it's filled in for a photograph). */
 function plaqueText(item: GalleryItem, index: number) {
-  const detail = item.kind === "photo" ? (item.camera ?? item.genre) : item.medium;
+  const detail = item.camera ?? item.genre;
   return `${pad(index + 1)} / ${item.title} • ${detail}`.toUpperCase();
 }
 
@@ -642,7 +642,7 @@ function Exhibit({ item, index, look, haloMap }: ExhibitProps) {
   const style = frameStyle(item, index);
   const frame = FRAMES[style];
   const [w, h] = pictureSize(item);
-  const mat = item.kind === "photo" ? (style === "walnut" ? 0.13 : 0.16) : style === "walnut" ? 0 : 0.08;
+  const mat = style === "walnut" ? 0.13 : 0.16;
   const trim = style === "black" ? 0.012 : 0;
   const innerW = w + 2 * (mat + trim);
   const innerH = h + 2 * (mat + trim);

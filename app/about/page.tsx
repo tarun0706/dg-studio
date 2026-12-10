@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About & Honors",
-  description: "Dharmesh Gudala, the photographer behind DG Studio in Surat — photography, painting, exhibitions and awards.",
+  description: "Dharmesh Gudala, the photographer behind DG Studio in Surat — portrait, editorial, street and wedding photography, exhibitions and awards.",
 };
 
 const stats = [
@@ -66,12 +66,12 @@ export default function AboutPage() {
 
           <div className="mt-10 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
             <p>
-              {site.artist} is a photographer and painter based in Surat, working between editorial assignments, quiet portraits and the street. The
+              {site.artist} is a photographer based in Surat, working between editorial assignments, quiet portraits, the street and weddings. The
               work is slow on purpose: waiting for weather, for a gesture, for a room to settle.
             </p>
             <p>
-              The same eye moves to canvas in the studio — oil and mixed media built from the colour notes of a shoot,
-              so a photograph and a painting can share one afternoon of light.
+              At weddings the same patience holds: staying out of the way, reading the room, and keeping the small,
+              unrepeatable moments of the day exactly as they happened.
             </p>
           </div>
 

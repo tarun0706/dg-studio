@@ -90,7 +90,8 @@ export default function Corridor() {
   const [choice, setChoice] = useState<ViewMode | null>(null);
   const canWalk = webgl === true && reduced === false && !failed;
   const wanted = choice ?? (mobile === false ? "corridor" : "grid");
-  const view = canWalk && wanted === "corridor" ? "walk" : "grid";
+  // An empty exhibition (no photos added yet) shows the grid's empty state instead of a bare hall.
+  const view = canWalk && wanted === "corridor" && count > 0 ? "walk" : "grid";
 
   // The hero adapts to the view (see DslrHero).
   useEffect(() => {
@@ -190,7 +191,7 @@ export default function Corridor() {
 
   const current = station >= 0 ? exhibits[station] : null;
   const other: Category =
-    category === "photography" ? "artwork" : "photography";
+    category === "photography" ? "wedding" : "photography";
 
   return (
     <div
@@ -370,7 +371,7 @@ export default function Corridor() {
               <div className="lg:hidden">
                 <CategorySwitch />
               </div>
-              {canWalk && (
+              {canWalk && count > 0 && (
                 <button
                   type="button"
                   onClick={() => setChoice("corridor")}

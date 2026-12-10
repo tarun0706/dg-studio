@@ -23,8 +23,8 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: { default: "DG — Photography & Artwork", template: "%s — DG Studio" },
-  description: "A portfolio of photography and original artwork.",
+  title: { default: "DG — Photography & Weddings", template: "%s — DG Studio" },
+  description: "Portrait, editorial, street and wedding photography by DG Studio, Surat.",
 };
 
 // Applies the saved theme (default: dark gallery charcoal) before first paint to avoid a flash.

@@ -5,11 +5,9 @@ import { useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import {
   categoryLabels,
-  galleries,
   itemMeta,
   photoFilters,
   visibleItems,
-  type ArtItem,
   type GalleryItem,
   type PhotoItem,
 } from "@/lib/gallery";
@@ -39,40 +37,6 @@ function PhotoCard({ item, index, onOpen }: { item: PhotoItem; index: number; on
           <span className="text-muted">{itemMeta(item)}</span>
         </div>
       </button>
-    </li>
-  );
-}
-
-function ArtCard({ item, onOpen }: { item: ArtItem; onOpen: () => void }) {
-  return (
-    <li className="card flex flex-col items-center">
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={`Open ${item.title}`}
-        className="group flex aspect-square w-full items-center justify-center bg-surface/60 p-[9%] transition-colors duration-500 hover:bg-surface"
-      >
-        {/* Frame → mat → artwork */}
-        <span className="gallery-frame block border-[6px] border-frame bg-mat p-[7%] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5">
-          <Image
-            src={item.src}
-            alt={`${item.title}, ${item.medium}`}
-            width={item.width}
-            height={item.height}
-            unoptimized
-            className="block h-auto max-h-[22rem] w-auto"
-          />
-        </span>
-      </button>
-      {/* Museum wall label */}
-      <div className="mt-5 w-full border-l border-line pl-4 text-xs leading-relaxed">
-        <p className="font-serif text-xl leading-tight">
-          {item.title}, <span className="text-muted italic">{item.year}</span>
-        </p>
-        <p className="mt-1 text-muted">{item.medium}</p>
-        <p className="text-muted">{item.dimensions}</p>
-        <p className="mt-2 text-[11px] tracking-[0.14em] uppercase">{item.edition}</p>
-      </div>
     </li>
   );
 }
@@ -137,20 +101,14 @@ export default function GalleryGrid({ actions }: { actions?: ReactNode }) {
           </div>
         )}
 
-        {category === "photography" ? (
+        {items.length > 0 ? (
           <ul className="columns-1 gap-6 sm:columns-2 lg:columns-3">
-            {items.map((item, i) =>
-              item.kind === "photo" ? (
-                <PhotoCard key={item.id} item={item} index={i} onOpen={() => openLightbox(item.id)} />
-              ) : null,
-            )}
+            {items.map((item, i) => (
+              <PhotoCard key={item.id} item={item} index={i} onOpen={() => openLightbox(item.id)} />
+            ))}
           </ul>
         ) : (
-          <ul className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-            {galleries.artwork.map((item) =>
-              item.kind === "art" ? <ArtCard key={item.id} item={item} onOpen={() => openLightbox(item.id)} /> : null,
-            )}
-          </ul>
+          <p className="py-24 text-center font-serif text-3xl text-muted">New {categoryLabels[category].toLowerCase()} stories are on their way.</p>
         )}
       </section>
     </div>

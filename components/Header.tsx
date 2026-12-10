@@ -12,7 +12,7 @@ export default function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
-  // The Photography | Artwork switch drives the homepage exhibition.
+  // The Photography | Wedding switch drives the homepage exhibition.
   const isHome = pathname === "/";
 
   useEffect(() => {

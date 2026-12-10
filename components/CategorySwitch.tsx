@@ -3,12 +3,9 @@
 import { categoryLabels, type Category } from "@/lib/gallery";
 import { usePortfolio } from "@/lib/store";
 
-const categories: Category[] = ["photography", "artwork"];
+const categories: Category[] = ["photography", "wedding"];
 
-/**
- * Photography | Artwork switch. Horizontal above the grid; vertical (a slim rail
- * with the labels running upwards) on the left of the 3D corridor.
- */
+/** Photography | Wedding switch. */
 export default function CategorySwitch({ orientation = "horizontal" }: { orientation?: "horizontal" | "vertical" }) {
   const category = usePortfolio((s) => s.category);
   const setCategory = usePortfolio((s) => s.setCategory);

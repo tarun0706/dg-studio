@@ -274,7 +274,7 @@ export default function PageLoader() {
       </div>
       <p className="ir-hud absolute top-6 left-6 font-serif text-2xl leading-none sm:top-8 sm:left-8">DG</p>
       <p className="ir-hud absolute right-6 bottom-6 text-[10px] tracking-[0.3em] text-white/50 uppercase sm:right-8 sm:bottom-8">
-        Photography &amp; Artwork
+        Photography &amp; Weddings
       </p>
 
       {/* Camera flash when the shutter fires */}

@@ -18,7 +18,7 @@ export const navLinks = [
 ] as const;
 
 /** Services offered on the inquiry form; also accepted as `?type=` on /contact. */
-export const services = ["Portrait Shoot", "Editorial", "Commercial", "Art Commission", "Print Inquiry"] as const;
+export const services = ["Portrait Shoot", "Wedding", "Editorial", "Commercial", "Print Inquiry"] as const;
 export type Service = (typeof services)[number];
 
 /** Link to the inquiry form with the service (and optionally a work) pre-selected. */

@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Book a portrait, editorial or commercial shoot, commission a painting, or inquire about a print.",
+  description: "Book a wedding, portrait, editorial or commercial shoot, or inquire about a print.",
 };
 
 const meta = "text-[10px] tracking-[0.24em] text-muted uppercase";
@@ -29,7 +29,7 @@ export default function ContactPage() {
             <span className="text-muted italic">Together.</span>
           </h1>
           <p className="mt-8 max-w-md text-lg leading-relaxed text-muted">
-            Portraits, editorial stories, brand work, painted commissions and fine-art prints. Share a little about your
+            Weddings, portraits, editorial stories, brand work and fine-art prints. Share a little about your
             idea — every inquiry gets a personal reply.
           </p>
 
