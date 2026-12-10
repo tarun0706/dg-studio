@@ -59,7 +59,7 @@ export default function Certificates({ items }: { items: CertificateWithImage[] 
     <>
       <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((c, i) => (
-          <li key={c.id}>
+          <li key={c.id} data-reveal="">
             <button
               type="button"
               onClick={() => setOpenIndex(i)}

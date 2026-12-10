@@ -242,3 +242,25 @@ html.focus-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type
 @media (prefers-reduced-motion: reduce) {
   .sound-bar { animation: none; transform: scaleY(0.6); }
 }
+
+/* Luxury polish ---------------------------------------------------------- */
+
+/* Photos develop in as they finish loading instead of popping. */
+.photo-fade:not([data-loaded]) {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+/* Hovering one photograph quietly dims the rest of the wall (mouse only). */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-list:has(.card:hover) .card:not(:hover) img {
+    opacity: 0.45;
+    filter: grayscale(0.4);
+  }
+}
+
+/* A slim scrollbar that matches the theme. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent;
+}

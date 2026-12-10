@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import PageReveal from "@/components/PageReveal";
 import path from "node:path";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -33,7 +34,7 @@ export default function AboutPage() {
       {/* The artist */}
       <section aria-labelledby="about-title" className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <figure className="lg:sticky lg:top-32 lg:self-start">
-          <div className="relative aspect-[3/4] overflow-hidden border border-line bg-surface">
+          <div data-reveal="photo" className="relative aspect-[3/4] overflow-hidden border border-line bg-surface">
             <Image
               src="/about/portrait.webp"
               alt={`${site.artist}, photographer, seated in warm studio light`}
@@ -47,24 +48,24 @@ export default function AboutPage() {
               Portrait
             </span>
           </div>
-          <figcaption className="mt-3 flex justify-between gap-4 text-[11px] tracking-[0.14em] text-muted uppercase">
+          <figcaption data-reveal="" className="mt-3 flex justify-between gap-4 text-[11px] tracking-[0.14em] text-muted uppercase">
             <span>{site.artist}</span>
             <span className="text-right font-mono">{site.location}</span>
           </figcaption>
         </figure>
 
         <div className="lg:pt-6">
-          <p className="flex items-center gap-2 text-[10px] tracking-[0.24em] text-muted uppercase">
+          <p data-reveal="" className="flex items-center gap-2 text-[10px] tracking-[0.24em] text-muted uppercase">
             <span className="size-1.5 rounded-full bg-accent" />
             About the artist
           </p>
-          <h1 id="about-title" className="mt-5 font-serif text-5xl leading-[0.95] sm:text-7xl xl:text-8xl">
+          <h1 id="about-title" data-reveal="mask" className="mt-5 font-serif text-5xl leading-[0.95] sm:text-7xl xl:text-8xl">
             Light, patience,
             <br />
             <span className="text-muted italic">and the space between.</span>
           </h1>
 
-          <div className="mt-10 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
+          <div data-reveal="" className="mt-10 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
             <p>
               {site.artist} is a photographer based in Surat, working between editorial assignments, quiet portraits, the street and weddings. The
               work is slow on purpose: waiting for weather, for a gesture, for a room to settle.
@@ -75,7 +76,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <dl className="mt-12 grid max-w-xl grid-cols-3 border-y border-line">
+          <dl data-reveal="" className="mt-12 grid max-w-xl grid-cols-3 border-y border-line">
             {stats.map((s, i) => (
               <div key={s.label} className={`py-6 ${i > 0 ? "border-l border-line pl-5 sm:pl-8" : ""}`}>
                 <dt className="sr-only">{s.label}</dt>
@@ -87,7 +88,7 @@ export default function AboutPage() {
             ))}
           </dl>
 
-          <div className="mt-12">
+          <div data-reveal="" className="mt-12">
             <h2 className="text-[10px] tracking-[0.24em] text-muted uppercase">In the camera bag</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
               {cameraBag.map((item) => (
@@ -123,7 +124,7 @@ export default function AboutPage() {
       {/* Honours */}
       <section aria-labelledby="honors-title" className="mt-32 sm:mt-44">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
-          <h2 id="honors-title" className="font-serif text-4xl leading-none sm:text-6xl">
+          <h2 id="honors-title" data-reveal="mask" className="font-serif text-4xl leading-none sm:text-6xl">
             Honors, Exhibitions
             <span className="text-muted italic"> &amp; Certificates</span>
           </h2>
@@ -131,6 +132,7 @@ export default function AboutPage() {
         </div>
         <Certificates items={items} />
       </section>
+      <PageReveal />
     </main>
   );
 }

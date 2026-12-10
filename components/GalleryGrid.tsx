@@ -27,13 +27,16 @@ function PhotoCard({ item, index, onOpen }: { item: PhotoItem; index: number; on
             width={item.width}
             height={item.height}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="h-auto w-full transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            onLoad={(e) => (e.currentTarget.dataset.loaded = "")}
+            className="photo-fade h-auto w-full transition-[transform,opacity,filter] duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
           />
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-4 text-xs">
-          <span>
-            <span className="mr-3 font-mono text-muted">{pad(index + 1)}</span>
-            {item.title}
+          <span className="flex items-baseline">
+            <span className="mr-3 font-mono text-muted transition-colors duration-500 group-hover:text-accent">{pad(index + 1)}</span>
+            <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-[length:100%_1px]">
+              {item.title}
+            </span>
           </span>
           <span className="text-muted">{itemMeta(item)}</span>
         </div>
@@ -91,7 +94,7 @@ export default function GalleryGrid({ actions }: { actions?: ReactNode }) {
         )}
 
         {items.length > 0 ? (
-          <ul className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+          <ul className="gallery-list columns-1 gap-6 sm:columns-2 lg:columns-3">
             {items.map((item, i) => (
               <PhotoCard key={item.id} item={item} index={i} onOpen={() => openLightbox(item.id)} />
             ))}

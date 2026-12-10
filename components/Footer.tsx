@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="grid gap-14 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <p className={heading}>Shoots, commissions &amp; prints</p>
-            <p className="font-serif text-5xl leading-[0.95] sm:text-7xl lg:text-8xl">
+            <p data-reveal="mask" className="font-serif text-5xl leading-[0.95] sm:text-7xl lg:text-8xl">
               Let&apos;s make
               <br />
               <span className="text-muted italic">something quiet.</span>
@@ -31,7 +31,7 @@ export default function Footer() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 text-muted sm:grid-cols-3 lg:pt-8">
+          <div data-reveal="" className="grid grid-cols-2 gap-10 text-muted sm:grid-cols-3 lg:pt-8">
             <nav aria-label="Footer">
               <p className={heading}>Navigate</p>
               <ul className="space-y-2.5">
