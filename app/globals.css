@@ -124,3 +124,67 @@ body {
     inset 0 0 0 1px rgb(0 0 0 / 0.6),
     0 24px 50px -20px rgb(0 0 0 / 0.95);
 }
+
+/* Tailwind v4 leaves buttons on the arrow cursor; everything clickable gets the hand. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="radio"],
+  a[href],
+  label[for],
+  select,
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* AF focus cursor (components/FocusCursor.tsx). Only active with a real mouse. */
+.focus-cursor-box,
+.focus-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.focus-cursor-box {
+  /* White + difference stays visible on dark, light and photos alike. */
+  mix-blend-mode: difference;
+}
+.focus-cursor-box i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-color: #fff;
+  border-style: solid;
+  border-width: 0;
+}
+.focus-cursor-box i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.focus-cursor-box i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.focus-cursor-box i:nth-child(3) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+.focus-cursor-box i:nth-child(4) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.focus-cursor-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+html.focus-cursor,
+html.focus-cursor * {
+  cursor: none !important;
+}
+html.focus-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+/* Sliding active indicator (components/useSlider.ts); GSAP moves it. */
+.slide-pill,
+.slide-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  visibility: hidden;
+}

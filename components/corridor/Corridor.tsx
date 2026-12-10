@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { ArrowUpRight, Footprints, LayoutGrid } from "lucide-react";
 import CanvasBoundary from "@/components/CanvasBoundary";
+import FilterTabs from "@/components/FilterTabs";
 import CategorySwitch from "@/components/CategorySwitch";
 import GalleryGrid from "@/components/GalleryGrid";
 import {
@@ -248,31 +249,14 @@ export default function Corridor() {
                   <CategorySwitch />
                 </div>
                 {category === "photography" && (
-                  <div
-                    role="radiogroup"
-                    aria-label="Filter photographs"
-                    className="pointer-events-auto mt-4 flex max-w-[70vw] flex-wrap gap-1.5 sm:mt-5"
-                  >
-                    {photoFilters.map((f) => {
-                      const selected = f === filter;
-                      return (
-                        <button
-                          key={f}
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          onClick={() => setFilter(f)}
-                          className={`rounded-full border px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors sm:px-3.5 ${
-                            selected
-                              ? "border-fg bg-fg text-bg"
-                              : "border-line bg-bg/70 text-muted hover:border-fg hover:text-fg"
-                          }`}
-                        >
-                          {f}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <FilterTabs
+                    label="Filter photographs"
+                    options={photoFilters}
+                    value={filter}
+                    onChange={setFilter}
+                    size="sm"
+                    className="pointer-events-auto mt-4 max-w-[70vw] sm:mt-5"
+                  />
                 )}
               </div>
 

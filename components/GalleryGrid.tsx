@@ -1,5 +1,6 @@
 "use client";
 
+import FilterTabs from "@/components/FilterTabs";
 import Image from "next/image";
 import { useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -79,26 +80,14 @@ export default function GalleryGrid({ actions }: { actions?: ReactNode }) {
         </div>
 
         {category === "photography" && (
-          <div role="radiogroup" aria-label="Filter photographs" className="mb-10 flex flex-wrap gap-2">
-            {photoFilters.map((f) => {
-              const selected = f === filter;
-              const count = visibleItems("photography", f).length;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setFilter(f)}
-                  className={`rounded-full border px-4 py-1.5 text-xs tracking-[0.1em] uppercase transition-colors ${
-                    selected ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg hover:text-fg"
-                  }`}
-                >
-                  {f} <span className="ml-1 font-mono opacity-60">{count}</span>
-                </button>
-              );
-            })}
-          </div>
+          <FilterTabs
+            label="Filter photographs"
+            options={photoFilters}
+            value={filter}
+            onChange={setFilter}
+            count={(f) => visibleItems("photography", f).length}
+            className="mb-10 gap-2"
+          />
         )}
 
         {items.length > 0 ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSlider } from "./useSlider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ export default function Header() {
   const close = () => setMenuOpen(false);
   // The Photography | Wedding switch drives the homepage exhibition.
   const isHome = pathname === "/";
+  const { track: navTrack, indicator: navDot } = useSlider<HTMLUListElement, HTMLSpanElement>(pathname, "dot");
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -39,20 +41,18 @@ export default function Header() {
         )}
 
         <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4">
-          <ul className="hidden items-center gap-5 lg:flex">
+          <ul ref={navTrack} className="relative hidden items-center gap-5 lg:flex">
+            <span ref={navDot} aria-hidden="true" className="slide-dot size-1 rounded-full bg-accent" />
             {navLinks.map((link) => {
               const current = pathname === link.href;
               return (
-                <li key={link.href}>
+                <li key={link.href} data-active={current}>
                   <Link
                     href={link.href}
                     aria-current={current ? "page" : undefined}
                     className={`relative text-xs tracking-[0.14em] uppercase transition-colors hover:text-fg ${current ? "text-fg" : "text-muted"}`}
                   >
                     {link.label}
-                    {current && (
-                      <span aria-hidden="true" className="absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent" />
-                    )}
                   </Link>
                 </li>
               );
