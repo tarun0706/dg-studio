@@ -171,6 +171,34 @@ body {
   border-radius: 9999px;
   background: var(--accent);
 }
+.focus-cursor-flash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.focus-cursor-flash::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1px solid #fff;
+  mix-blend-mode: difference;
+  opacity: 0;
+}
+.focus-cursor-flash.is-firing::before {
+  animation: shutter-flash 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes shutter-flash {
+  from { transform: scale(0.15); opacity: 0.9; }
+  to { transform: scale(1); opacity: 0; }
+}
 html.focus-cursor,
 html.focus-cursor * {
   cursor: none !important;

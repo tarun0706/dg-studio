@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import FocusCursor from "@/components/FocusCursor";
+import ShutterSound from "@/components/ShutterSound";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full font-sans">
         <SmoothScroll />
         <FocusCursor />
+        <ShutterSound />
         <Header />
         {children}
         <Footer />

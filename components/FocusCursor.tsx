@@ -20,6 +20,7 @@ const PAD = 5; // gap between a locked element and its brackets, px
 export default function FocusCursor() {
   const box = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
+  const flash = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -27,6 +28,7 @@ export default function FocusCursor() {
     const root = document.documentElement;
     const b = box.current!;
     const d = dot.current!;
+    const f = flash.current!;
 
     let px = -100;
     let py = -100;
@@ -47,7 +49,15 @@ export default function FocusCursor() {
       }
     };
     const onLeave = () => (seen = false);
-    const onDown = () => (down = true);
+    // Shutter release: a hairline ring flashes out from the click point.
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      down = true;
+      f.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      f.classList.remove("is-firing");
+      void f.offsetWidth; // restart the animation
+      f.classList.add("is-firing");
+    };
     const onUp = () => (down = false);
 
     const tick = (_t: number, dtMs: number) => {
@@ -76,8 +86,9 @@ export default function FocusCursor() {
         tdot = 1.6;
       }
       if (down) {
-        tw *= 0.92;
-        th *= 0.92;
+        // Brackets snap shut a touch, like the shutter closing
+        tw *= 0.82;
+        th *= 0.82;
       }
 
       s.x += (tx - s.x) * k;
@@ -138,6 +149,7 @@ export default function FocusCursor() {
         <i />
       </div>
       <div ref={dot} aria-hidden="true" className="focus-cursor-dot" />
+      <div ref={flash} aria-hidden="true" className="focus-cursor-flash" />
     </>
   );
 }
