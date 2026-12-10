@@ -3,29 +3,26 @@
 import { useEffect } from "react";
 import { playShutter } from "@/lib/shutter";
 
-const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], [role="radio"], label[for], select, summary';
+/** Things that fire the shutter: controls, links and photographs (including the 3D walk). */
+const SHUTTER =
+  'a[href], button:not(:disabled), [role="button"], [role="radio"], [role="tab"], label[for], select, summary, img:not([aria-hidden="true"]), [data-cursor-lock], canvas';
 
-/** Plays the shutter sound on every click or tap anywhere, and on Enter / Space on controls. */
+/**
+ * Plays the shutter sound when a button, link or photo is clicked or tapped.
+ * Listens for `click`, not `pointerdown`: a touch that turns into a scroll never
+ * becomes a click, so scrolling on a phone stays silent. Enter / Space on a
+ * button also fire `click`, so keyboard users hear it too.
+ */
 export default function ShutterSound() {
   useEffect(() => {
-    const onDown = (e: PointerEvent) => {
+    const onClick = (e: MouseEvent) => {
       if (e.button !== 0) return;
       const el = e.target as Element | null;
-      if (el?.closest("[data-no-shutter]")) return;
-      // Every click anywhere on the page fires the shutter.
+      if (!el?.closest(SHUTTER) || el.closest("[data-no-shutter]")) return;
       playShutter();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const el = e.target as Element | null;
-      if (el?.closest(CLICKABLE) && !el.closest("[data-no-shutter]")) playShutter();
-    };
-    document.addEventListener("pointerdown", onDown, { capture: true, passive: true });
-    document.addEventListener("keydown", onKey, { capture: true });
-    return () => {
-      document.removeEventListener("pointerdown", onDown, { capture: true });
-      document.removeEventListener("keydown", onKey, { capture: true });
-    };
+    document.addEventListener("click", onClick, { capture: true, passive: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
   }, []);
   return null;
 }
