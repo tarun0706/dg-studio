@@ -131,8 +131,11 @@ export default function Corridor() {
       // Phones: native momentum can fling through the whole hall in one swipe, which reads
       // as a jump. Settle each swipe on the nearest picture (in the swipe's direction).
       const total = lead + walk;
+      // 0: leaving upwards into the hero. lead / total: the entrance with the lens fully open
+      // (where switching exhibitions lands, so a snap must never pull it back to 0).
       const stations = [
         0,
+        lead / total,
         ...Array.from({ length: count }, (_, i) => (lead + (walk * (i + 1.09)) / walkLength(count)) / total),
         1,
       ];
