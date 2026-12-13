@@ -199,8 +199,8 @@ export default function DslrHero() {
           <p className="hero-chrome">DG Studio</p>
           <p className="hero-chrome text-right">Photographer · Surat</p>
         </div>
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1600px] items-end motion-safe:bottom-[calc(100lvh-100svh)] justify-between gap-6 px-4 pb-8 sm:px-8 sm:pb-10">
-          <p className="hero-chrome max-w-xs text-sm leading-relaxed text-muted">
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1600px] flex-col items-start gap-4 px-4 pb-8 motion-safe:bottom-[calc(100lvh-100svh)] sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pb-10">
+          <p className="hero-chrome max-w-[19rem] text-sm leading-relaxed text-muted sm:max-w-xs">
             Editorial, portrait, street and wedding photography — quiet, honest, made to last.
           </p>
           <a href="#exhibition" className="hero-chrome flex shrink-0 items-center gap-2 text-[11px] tracking-[0.2em] uppercase">

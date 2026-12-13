@@ -788,10 +788,10 @@ function Walk({ count }: { count: number }) {
   const look = useRef({ yaw: 0, pitch: 0 });
 
   useFrame((state, delta) => {
-    const pose = walkPose(corridorMotion.progress, count);
     const cam = state.camera as THREE.PerspectiveCamera;
     // Portrait screens see more of the walls through a wider lens.
     const aspect = state.size.width / state.size.height;
+    const pose = walkPose(corridorMotion.progress, count, aspect < 0.8);
     const fov = aspect < 1 ? 50 + 22 * Math.min(1, (1 - aspect) / 0.55) : 50;
     if (cam.fov !== fov) {
       cam.fov = fov;

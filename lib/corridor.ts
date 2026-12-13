@@ -33,16 +33,23 @@ export const startZ = START_Z;
 
 type Stop = { x: number; z: number; yaw: number };
 
-function stop(k: number, count: number): Stop {
+/**
+ * Portrait screens see a narrow slice of the corridor, so there the walk stops closer to
+ * square-on to each picture and looks straight at it, keeping the whole frame in view.
+ */
+const PORTRAIT_VIEW_DISTANCE = 1.5;
+
+function stop(k: number, count: number, portrait = false): Stop {
   // 0 = entrance, 1..count = in front of each exhibit, count + 1 = end of the hall.
   if (k <= 0) return { x: 0, z: START_Z, yaw: 0 };
   if (k > count) return { x: 0, z: endZ(count) + 5.2, yaw: 0 };
   const i = k - 1;
   const side = exhibitSide(i);
   const x = -side * VIEW_OFFSET;
+  const along = portrait ? PORTRAIT_VIEW_DISTANCE : VIEW_DISTANCE;
   // Positive yaw turns the view to the left.
-  const yaw = -side * Math.atan2(HALF_WIDTH + VIEW_OFFSET, VIEW_DISTANCE) * 0.86;
-  return { x, z: exhibitZ(i) + VIEW_DISTANCE, yaw };
+  const yaw = -side * Math.atan2(HALF_WIDTH + VIEW_OFFSET, along) * (portrait ? 1 : 0.86);
+  return { x, z: exhibitZ(i) + along, yaw };
 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -66,7 +73,7 @@ export const END_WEIGHT = 0.55;
 export const walkLength = (count: number) => count + END_WEIGHT;
 
 /** Where the visitor stands for a given scroll progress. */
-export function walkPose(progress: number, count: number): WalkPose {
+export function walkPose(progress: number, count: number, portrait = false): WalkPose {
   const u = clamp01(progress) * walkLength(count);
   let k: number;
   let t: number;
@@ -78,8 +85,8 @@ export function walkPose(progress: number, count: number): WalkPose {
     k = count;
     t = smooth(clamp01((u - count) / END_WEIGHT));
   }
-  const a = stop(k, count);
-  const b = stop(k + 1, count);
+  const a = stop(k, count, portrait);
+  const b = stop(k + 1, count, portrait);
   const z = a.z + (b.z - a.z) * t;
   const nearest = Math.min(Math.round(u), count);
   return {
