@@ -31,11 +31,20 @@ const loadingApothem = () => ((ringSize() / 4) * SQRT3) / 2;
  * camera and fonts are ready, focus locks (the page snaps sharp), the shutter
  * clicks and the blades open off-screen. Server-rendered so nothing flashes.
  */
-/** The loader plays once per visit; coming back to the homepage from another page skips it. */
-let played = false;
+/**
+ * The loader plays once per visit; coming back to the homepage from another page skips it.
+ * Checked live, not only at mount: Next keeps a visited page alive (hidden) and re-runs its
+ * effects when you come back, with the refs from the first visit. Reading a mount-time ref
+ * there replayed the loader's scroll lock and left the homepage unscrollable.
+ */
+type LoaderWindow = Window & { __dgLoaderPlayed?: boolean };
+const hasPlayed = () => typeof window !== "undefined" && (window as LoaderWindow).__dgLoaderPlayed === true;
+const markPlayed = () => {
+  (window as LoaderWindow).__dgLoaderPlayed = true;
+};
 
 export default function PageLoader() {
-  const skip = useRef(played);
+  const skip = useRef(hasPlayed());
   const root = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const blur = useRef<HTMLDivElement>(null);
@@ -52,7 +61,7 @@ export default function PageLoader() {
   const opening = useRef(false);
   const intro = useRef<gsap.core.Timeline | null>(null);
 
-  const [gone, setGone] = useState(() => played);
+  const [gone, setGone] = useState(hasPlayed);
   const [fontsReady, setFontsReady] = useState(false);
   const [minElapsed, setMinElapsed] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
@@ -106,7 +115,7 @@ export default function PageLoader() {
 
   // Start at the top with scrolling locked; open the iris and start hunting.
   useEffect(() => {
-    if (skip.current) return;
+    if (skip.current || hasPlayed()) return;
     history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
     document.documentElement.style.overflow = "hidden";
@@ -152,13 +161,13 @@ export default function PageLoader() {
 
   // Focus lock → shutter click → blades open onto the page.
   useEffect(() => {
-    if (skip.current || !ready || !root.current) return;
+    if (skip.current || hasPlayed() || !ready || !root.current) return;
     intro.current?.kill();
     opening.current = true;
     const s = iris.current;
 
     const finish = () => {
-      played = true;
+      markPlayed();
       gsap.ticker.remove(render);
       document.documentElement.style.overflow = "";
       usePortfolio.getState().lenis?.start();

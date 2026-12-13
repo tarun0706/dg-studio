@@ -13,6 +13,8 @@ import CanvasBoundary from "@/components/CanvasBoundary";
 const DslrScene = dynamic(() => import("./DslrScene"), { ssr: false });
 
 let headerIntroPlayed = false;
+/** The hero intro (camera lit, headline set) plays once per visit. */
+let introPlayed = false;
 
 export default function DslrHero() {
   // Start fetching the camera model with the page, before the 3D code even loads.
@@ -34,13 +36,15 @@ export default function DslrHero() {
   useGSAP(
     () => {
       if (!loaderDone) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Once per visit. Next keeps the homepage alive while another page is open and re-runs
+      // this on the way back; replaying the from() tweens then left the labels invisible.
+      if (introPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         heroMotion.intro = 1;
         return;
       }
       const header = document.querySelector("[data-site-header]");
       const tl = gsap
-        .timeline()
+        .timeline({ onComplete: () => void (introPlayed = true) })
         .fromTo(heroMotion, { intro: 0 }, { intro: 1, duration: 2.4, ease: "power2.inOut" }, 0)
         .from(".hero-char", { yPercent: 115, rotate: 8, duration: 1.2, ease: "expo.out", stagger: 0.06 }, 0.35)
         .from(
@@ -199,8 +203,8 @@ export default function DslrHero() {
           <p className="hero-chrome">DG Studio</p>
           <p className="hero-chrome text-right">Photographer · Surat</p>
         </div>
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1600px] flex-col items-start gap-4 px-4 pb-8 motion-safe:bottom-[calc(100lvh-100svh)] sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pb-10">
-          <p className="hero-chrome max-w-[19rem] text-sm leading-relaxed text-muted sm:max-w-xs">
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1600px] flex-col items-start gap-4 px-4 pb-8 motion-safe:bottom-[calc(100lvh-100dvh)] sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pb-10">
+          <p className="hero-chrome hidden max-w-xs text-sm leading-relaxed text-muted sm:block">
             Editorial, portrait, street and wedding photography — quiet, honest, made to last.
           </p>
           <a href="#exhibition" className="hero-chrome flex shrink-0 items-center gap-2 text-[11px] tracking-[0.2em] uppercase">

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 
 const EASE = "expo.out";
 
@@ -51,30 +51,35 @@ export default function PageReveal() {
         if (img) gsap.set(img, { scale: 1.12 });
       });
 
-      ScrollTrigger.batch(blocks, {
-        start: "top 90%",
-        once: true,
-        onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08, delay: 0.1 }),
-      });
-      ScrollTrigger.batch(masks, {
-        start: "top 92%",
-        once: true,
-        onEnter: (els) =>
-          gsap.to(els, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1.3, ease: EASE, stagger: 0.12, clearProps: "clipPath" }),
-      });
-      photos.forEach((p) =>
-        ScrollTrigger.create({
-          trigger: p,
-          start: "top 88%",
-          once: true,
-          onEnter: () => {
-            gsap.to(p, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut", clearProps: "clipPath" });
-            const img = p.querySelector("img");
-            if (img) gsap.to(img, { scale: 1, duration: 2, ease: EASE, clearProps: "transform" });
-          },
-        }),
+      // An IntersectionObserver, not ScrollTrigger: it watches the real layout, so reveals can't be
+      // stranded by stale trigger positions (pins, browser bars, a page revived on Back), which
+      // left the footer and other blocks invisible on phones.
+      const reveal = (el: HTMLElement) => {
+        const kind = el.dataset.reveal;
+        if (kind === "mask") {
+          gsap.to(el, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1.3, ease: EASE, clearProps: "clipPath" });
+        } else if (kind === "photo") {
+          gsap.to(el, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut", clearProps: "clipPath" });
+          const img = el.querySelector("img");
+          if (img) gsap.to(img, { scale: 1, duration: 2, ease: EASE, clearProps: "transform" });
+        } else {
+          gsap.to(el, { autoAlpha: 1, y: 0, duration: 1.1, ease: EASE, delay: 0.1 });
+        }
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries
+            .filter((e) => e.isIntersecting)
+            .forEach((e, i) => {
+              io.unobserve(e.target);
+              // A light stagger for blocks that arrive together.
+              gsap.delayedCall(0.08 * i, () => reveal(e.target as HTMLElement));
+            });
+        },
+        { rootMargin: "0px 0px -8% 0px" },
       );
-      ScrollTrigger.refresh();
+      [...blocks, ...masks, ...photos].forEach((el) => io.observe(el));
+      return () => io.disconnect();
     });
     return () => ctx.revert();
   }, [pathname]);

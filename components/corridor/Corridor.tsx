@@ -186,12 +186,14 @@ export default function Corridor() {
 
   // A new exhibition (category / filter) or view starts again at the entrance, if the visitor
   // was already inside. Runs after useGSAP has rebuilt the pin, so the layout is final.
-  const firstRun = useRef(true);
+  // Compared with the last exhibition seen, not "first run": Next keeps the homepage alive while
+  // you visit another page and re-runs this effect on the way back, which must not jump.
+  const shown = useRef<string | null>(null);
   useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
+    const key = `${category}|${filter}|${view}`;
+    const previous = shown.current;
+    shown.current = key;
+    if (previous === null || previous === key) return;
     const el = wrapper.current;
     const anchor = anchorRef.current;
     if (!el || !anchor || el.getBoundingClientRect().top >= 0) return;
@@ -253,8 +255,9 @@ export default function Corridor() {
                 on phones the hero (svh tall) doesn't reach the bottom of the screen while the
                 browser bars are hidden, and the HUD would peek out under the camera. */}
             <div
-              // Sized to the screen with the browser bars showing, so the bottom controls stay visible.
-              className={`pointer-events-none absolute inset-x-0 top-0 h-svh transition-opacity duration-500 ${
+              // Sized to the visible screen (dvh follows the browser bars), so the bottom controls sit at
+              // the bottom edge whether the bars show or not, with no empty band under them.
+              className={`pointer-events-none absolute inset-x-0 top-0 h-dvh transition-opacity duration-500 ${
                 pinned || !heroCovering ? "opacity-100" : "invisible opacity-0"
               }`}
             >
@@ -323,7 +326,7 @@ export default function Corridor() {
               {/* Current exhibit: also the keyboard way in (the canvas itself isn't focusable) */}
               <div
                 aria-live="polite"
-                className="absolute bottom-28 left-4 max-w-[calc(100%-4rem)] sm:left-8 lg:bottom-10 lg:max-w-sm"
+                className="absolute bottom-[4.75rem] left-4 max-w-[calc(100%-2rem)] sm:bottom-28 sm:left-8 lg:bottom-10 lg:max-w-sm"
               >
                 {current ? (
                   <button
