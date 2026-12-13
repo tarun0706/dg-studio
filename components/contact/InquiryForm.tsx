@@ -118,7 +118,7 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
   if (status === "sent") {
     return (
       <div role="status" className="caption-in relative flex min-h-[32rem] flex-col justify-center">
-        <span aria-hidden="true" className="vf-corners pointer-events-none absolute -inset-3 sm:-inset-5" />
+        <span aria-hidden="true" className="vf-corners pointer-events-none absolute -inset-6 sm:-inset-10 lg:-inset-12" />
         <p className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-muted uppercase">
           <span className="flex items-center gap-2">
             <Check className="size-3.5 text-accent" aria-hidden="true" />
@@ -190,7 +190,7 @@ export function InquiryForm({ initialService = "", initialWork = "" }: { initial
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="relative">
       {/* Viewfinder: AF corner brackets around the whole form */}
-      <span aria-hidden="true" className="vf-corners pointer-events-none absolute -inset-3 sm:-inset-5" />
+      <span aria-hidden="true" className="vf-corners pointer-events-none absolute -inset-6 sm:-inset-10 lg:-inset-12" />
 
       {/* Honeypot for bots: hidden from people and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">

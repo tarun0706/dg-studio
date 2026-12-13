@@ -265,16 +265,17 @@ html {
   scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent;
 }
 
-/* Viewfinder corner brackets (inquiry form) */
+/* Viewfinder corner brackets (inquiry form): they are the panel's corners, square like a
+   camera's frame lines, so the panel itself has no rounded border to fight them. */
 .vf-corners {
-  --c: color-mix(in srgb, var(--fg) 45%, transparent);
+  --c: color-mix(in srgb, var(--fg) 55%, transparent);
   background:
-    linear-gradient(var(--c), var(--c)) top left / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) top left / 1px 18px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 1px 18px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 1px 18px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 1px 18px no-repeat;
+    linear-gradient(var(--c), var(--c)) top left / 24px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px 24px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 24px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px 24px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 24px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 24px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 24px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 24px no-repeat;
 }
