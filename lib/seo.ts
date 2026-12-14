@@ -49,7 +49,7 @@ export const studioJsonLd = {
   description: seo.description,
   url: siteUrl,
   image: `${siteUrl}/opengraph-image`,
-  logo: `${siteUrl}/icon.svg`,
+  logo: `${siteUrl}/apple-icon.jpg`,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Surat",
