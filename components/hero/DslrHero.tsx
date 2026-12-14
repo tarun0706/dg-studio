@@ -96,7 +96,9 @@ export default function DslrHero() {
         usePortfolio.getState().setHeroCovering(true);
 
         tl.to(heroMotion, { progress: 1, duration: 1 }, 0)
-          .to(".hero-chrome", { opacity: 0, y: -16, duration: 0.18 }, 0)
+          // Explicit start values: when the intro runs at the same moment (a visit that began on
+          // another page), a plain .to() would record the intro's hidden state as its start.
+          .fromTo(".hero-chrome", { opacity: 1, y: 0 }, { opacity: 0, y: -16, duration: 0.18, immediateRender: false }, 0)
           .to(".hero-type", { filter: "blur(18px)", opacity: 0, scale: 1.08, duration: 0.45, ease: "power2.in" }, 0.05)
           // Open a round hole through the hero so the corridor (stacked underneath) shows through the lens.
           .fromTo(

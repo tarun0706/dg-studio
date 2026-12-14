@@ -5,6 +5,7 @@ import FocusCursor from "@/components/FocusCursor";
 import ShutterSound from "@/components/ShutterSound";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PageLoader from "@/components/PageLoader";
 import { seo, siteUrl, studioJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -72,6 +73,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         {children}
         <Footer />
+        {/* First page of a visit, whichever page that is (a refresh counts as a new visit). */}
+        <PageLoader />
       </body>
     </html>
   );

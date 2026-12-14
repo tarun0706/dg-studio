@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { audioReady, playFocusBeep, playFocusTick, playShutter, wakeAudio } from "@/lib/shutter";
@@ -71,7 +72,10 @@ export default function PageLoader() {
 
   const sceneReady = usePortfolio((s) => s.sceneReady);
   const webgl = useWebGL();
-  const ready = minElapsed && fontsReady && (sceneReady || webgl === false || timedOut);
+  // Only the homepage has the 3D camera to wait for; other pages open once fonts are in.
+  const pathname = usePathname();
+  const [needsScene] = useState(() => pathname === "/");
+  const ready = minElapsed && fontsReady && (!needsScene || sceneReady || webgl === false || timedOut);
 
   // Draw blades, blade edges, the blurred opening and the focus dial from `iris`.
   const render = () => {
