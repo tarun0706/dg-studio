@@ -157,17 +157,9 @@ export default function PageLoader() {
     };
     window.addEventListener("resize", onResize);
 
-    // Sound: try to start it straight away (allowed on some visits). Where the browser wants a
-    // tap first, the first touch, click or key press during the loader starts it.
-    const wakeEvents = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
-    const onWake = () => {
-      wakeAudio();
-      // resume() settles a moment after the tap.
-      setTimeout(() => {
-        if (audioReady()) wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
-      }, 120);
-    };
-    if (!wakeAudio()) wakeEvents.forEach((e) => window.addEventListener(e, onWake, { capture: true, passive: true }));
+    // Sound plays only if the browser lets it start on its own; a tap on the loader doesn't
+    // start it (the visitor asked for sound that comes by itself or not at all).
+    wakeAudio();
 
     return () => {
       clearTimeout(min);
@@ -175,7 +167,6 @@ export default function PageLoader() {
       intro.current?.kill();
       gsap.ticker.remove(render);
       window.removeEventListener("resize", onResize);
-      wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
     };
   }, []);
 
