@@ -24,9 +24,18 @@ import { usePortfolio, type Theme } from "@/lib/store";
 
 const { damp } = THREE.MathUtils;
 
-// Fetch every exhibit image as soon as the corridor code loads, so walking (or switching
-// Photography / Wedding) never waits on the network.
-for (const item of [...galleries.photography, ...galleries.wedding]) useTexture.preload(item.texture ?? item.src);
+// Fetch the Photography exhibit as soon as the corridor code loads, so walking never waits on
+// the network. Wedding follows once the page has settled: it is only seen after a switch, and
+// fetching it up front doubled the photos a first visit downloads on a phone.
+const preloadAll = (items: GalleryItem[]) => items.forEach((item) => useTexture.preload(item.texture ?? item.src));
+preloadAll(galleries.photography);
+const preloadWedding = () => {
+  const run = () => preloadAll(galleries.wedding);
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 1500);
+};
+if (document.readyState === "complete") preloadWedding();
+else window.addEventListener("load", preloadWedding, { once: true });
 
 /* ------------------------------------------------------------------ */
 /* Theme: every colour and light level eases between the two looks     */

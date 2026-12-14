@@ -7,11 +7,17 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Certificates from "@/components/about/Certificates";
 import { certificates } from "@/data/certificates";
+import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About & Honors",
+  title: "About Dharmesh Gudala",
   description: "Dharmesh Gudala, the photographer behind DG Studio in Surat — portrait, editorial, street and wedding photography, exhibitions and awards.",
+  ...pageMeta(
+    "/about",
+    "About Dharmesh Gudala — DG Studio, Surat",
+    "Dharmesh Gudala, the photographer behind DG Studio in Surat — portrait, editorial, street and wedding photography, exhibitions and awards.",
+  ),
 };
 
 const stats = [

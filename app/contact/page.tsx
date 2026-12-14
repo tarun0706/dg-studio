@@ -3,11 +3,17 @@ import PageReveal from "@/components/PageReveal";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import InquiryFormFromParams, { InquiryForm } from "@/components/contact/InquiryForm";
+import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Book a wedding, portrait, editorial or commercial shoot, or inquire about a print.",
+  title: "Book a Shoot",
+  description: "Book a wedding, pre-wedding, portrait, editorial or commercial shoot with DG Studio in Surat, or inquire about a print. Personal reply within 48 hours.",
+  ...pageMeta(
+    "/contact",
+    "Book a Shoot — DG Studio, Surat",
+    "Book a wedding, pre-wedding, portrait, editorial or commercial shoot with DG Studio in Surat, or inquire about a print.",
+  ),
 };
 
 const meta = "text-[10px] tracking-[0.24em] text-muted uppercase";

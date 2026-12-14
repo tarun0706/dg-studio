@@ -185,7 +185,7 @@ export default function DslrHero() {
             <span className="-mx-[0.1em] -mb-[0.18em] block overflow-hidden px-[0.1em] pb-[0.18em]">
               <span className="hero-italic block text-muted italic">Storyteller</span>
             </span>
-            <span className="sr-only">— DG Studio, photographer and visual artist</span>
+            <span className="sr-only">— DG Studio, wedding and portrait photographer in Surat</span>
           </h1>
         </div>
 
