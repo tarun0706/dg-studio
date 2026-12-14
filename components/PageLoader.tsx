@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { audioReady, playFocusBeep, playFocusTick, playShutter, soundOn, wakeAudio } from "@/lib/shutter";
+import { audioReady, playFocusBeep, playFocusTick, playShutter, wakeAudio } from "@/lib/shutter";
 import { usePortfolio } from "@/lib/store";
 import { useWebGL } from "@/lib/webgl";
 
@@ -62,7 +62,6 @@ export default function PageLoader() {
   const opening = useRef(false);
   /** Last scale tick under the index mark, so each one the ring passes clicks once. */
   const lastTick = useRef<number | null>(null);
-  const soundHint = useRef<HTMLButtonElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
 
   const [gone, setGone] = useState(hasPlayed);
@@ -161,22 +160,14 @@ export default function PageLoader() {
     // Sound: try to start it straight away (allowed on some visits). Where the browser wants a
     // tap first, the first touch, click or key press during the loader starts it.
     const wakeEvents = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
-    const hideHint = () => gsap.to(soundHint.current, { autoAlpha: 0, duration: 0.3 });
     const onWake = () => {
       wakeAudio();
       // resume() settles a moment after the tap.
       setTimeout(() => {
-        if (!audioReady()) return;
-        hideHint();
-        wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
+        if (audioReady()) wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
       }, 120);
     };
-    if (wakeAudio()) hideHint();
-    else {
-      wakeEvents.forEach((e) => window.addEventListener(e, onWake, { capture: true, passive: true }));
-      // The browser is holding sound back until a tap: say so (only if sound isn't muted).
-      if (soundOn()) gsap.fromTo(soundHint.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, delay: 0.8 });
-    }
+    if (!wakeAudio()) wakeEvents.forEach((e) => window.addEventListener(e, onWake, { capture: true, passive: true }));
 
     return () => {
       clearTimeout(min);
@@ -315,19 +306,6 @@ export default function PageLoader() {
           Focusing
         </span>
       </div>
-      {/* Browsers keep sound off until a tap; this tells phone visitors how to hear the lens. */}
-      <button
-        ref={soundHint}
-        type="button"
-        data-no-shutter
-        className="ir-hud invisible absolute bottom-6 left-6 flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-[var(--ir-soft)] uppercase sm:bottom-8 sm:left-8"
-      >
-        <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3">
-          <path d="M2 6h3l4-3v10l-4-3H2z" strokeLinejoin="round" />
-          <path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9" strokeLinecap="round" />
-        </svg>
-        Tap for sound
-      </button>
       <p className="ir-hud absolute top-6 left-6 font-serif text-2xl leading-none sm:top-8 sm:left-8">DG</p>
       <p className="ir-hud absolute right-6 bottom-6 text-[10px] tracking-[0.3em] text-[var(--ir-soft)] uppercase sm:right-8 sm:bottom-8">
         Photography &amp; Weddings
