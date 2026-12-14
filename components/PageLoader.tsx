@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { audioReady, playFocusBeep, playFocusTick, playShutter, wakeAudio } from "@/lib/shutter";
 import { usePortfolio } from "@/lib/store";
 import { useWebGL } from "@/lib/webgl";
 
@@ -59,6 +60,8 @@ export default function PageLoader() {
   // the softest blur we allow while hunting, and the loading counter.
   const iris = useRef({ d: 0, hunt: HUNT[0], floor: 2.5, count: 0 });
   const opening = useRef(false);
+  /** Last scale tick under the index mark, so each one the ring passes clicks once. */
+  const lastTick = useRef<number | null>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
 
   const [gone, setGone] = useState(hasPlayed);
@@ -110,6 +113,10 @@ export default function PageLoader() {
       blur.current.style.clipPath = `polygon(${pts.join(",")})`;
     }
     dial.current?.setAttribute("transform", `rotate(${(LOCK_ROTATION + s.hunt).toFixed(2)})`);
+    // The manual focus ring clicks through its detents (one per 6° tick) as it turns.
+    const tick = Math.floor((LOCK_ROTATION + s.hunt) / 6);
+    if (lastTick.current !== null && tick !== lastTick.current && audioReady()) playFocusTick(0.7 + Math.random() * 0.3);
+    lastTick.current = tick;
     if (counter.current) counter.current.textContent = pad3(s.count);
   };
 
@@ -150,12 +157,22 @@ export default function PageLoader() {
     };
     window.addEventListener("resize", onResize);
 
+    // Sound: try to start it straight away (allowed on some visits). Where the browser wants a
+    // tap first, the first touch, click or key press during the loader starts it.
+    const wakeEvents = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
+    const onWake = () => {
+      if (!wakeAudio()) return;
+      wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
+    };
+    if (!wakeAudio()) wakeEvents.forEach((e) => window.addEventListener(e, onWake, { capture: true, passive: true }));
+
     return () => {
       clearTimeout(min);
       clearTimeout(max);
       intro.current?.kill();
       gsap.ticker.remove(render);
       window.removeEventListener("resize", onResize);
+      wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
     };
   }, []);
 
@@ -192,13 +209,18 @@ export default function PageLoader() {
       .to(s, { hunt: 0, floor: 0, count: 100, duration: 0.7, ease: "power3.out" }, "<")
       .call(() => {
         if (label.current) label.current.textContent = "Focused";
+        playFocusBeep();
       })
       .to([counter.current, ".ir-index"], { color: ACCENT, fill: ACCENT, duration: 0.2 }, "<")
       // Shutter click: the blades stop down for a beat…
       .to(s, { d: () => loadingApothem() * 0.8, duration: 0.12, ease: "power2.in" }, "+=0.3")
       .to(s, { d: loadingApothem, duration: 0.14, ease: "power2.out" })
       // …the flash fires, and the hero's intro starts underneath it…
-      .call(() => usePortfolio.getState().setLoaderDone())
+      .call(() => {
+        usePortfolio.getState().setLoaderDone();
+        // Only if sound is already awake: a sleeping engine would hold the click and play it late.
+        if (audioReady()) playShutter();
+      })
       .fromTo(".ir-flash", { opacity: 0 }, { opacity: 0.85, duration: 0.06, ease: "power1.in" }, "<")
       .to(".ir-flash", { opacity: 0, duration: 0.9, ease: "power2.out" }, ">")
       // …then open all the way, past the corners of the screen.

@@ -88,9 +88,62 @@ export function playShutter(force = false) {
   lastAt = now;
   const c = audio();
   if (!c) return;
-  if (c.state === "suspended") void c.resume();
+  if (c.state === "suspended") void c.resume().catch(() => {});
   const t = c.currentTime + 0.005;
   snap(c, t, 3400, 0.9, 0.035); // mirror up
   thump(c, t);
   snap(c, t + 0.075, 2300, 0.6, 0.05); // curtain closes
+}
+
+/* ------------------------------------------------------------------ */
+/* Loader sounds: a manual focus ring turning, the AF confirm beep     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Wake the audio engine without a click. Browsers only allow this on some visits (for example
+ * desktop Chrome on a site the visitor already uses); otherwise it stays asleep until the first
+ * tap or key press, which the loader listens for. Returns whether sound can play right now.
+ */
+export function wakeAudio(): boolean {
+  if (typeof window === "undefined" || !soundOn()) return false;
+  const c = audio();
+  if (!c) return false;
+  if (c.state === "suspended") void c.resume().catch(() => {});
+  return c.state === "running";
+}
+
+/** True once the audio engine is awake and the visitor hasn't muted the site. */
+export function audioReady(): boolean {
+  return !!ctx && ctx.state === "running" && soundOn();
+}
+
+/** One detent of a manual focus ring: a tiny, dry mechanical tick. */
+export function playFocusTick(strength = 1) {
+  if (!audioReady()) return;
+  const c = ctx!;
+  const t = c.currentTime + 0.002;
+  snap(c, t, 5200 + Math.random() * 900, 0.12 * strength, 0.012);
+  snap(c, t + 0.004, 1800, 0.05 * strength, 0.018); // the barrel's body
+}
+
+/** The camera's focus-confirm beep: two quick, soft tones. */
+export function playFocusBeep() {
+  if (!audioReady()) return;
+  const c = ctx!;
+  const beep = (t: number) => {
+    const o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.value = 2730;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.006);
+    g.gain.setValueAtTime(0.16, t + 0.055);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g).connect(master!);
+    o.start(t);
+    o.stop(t + 0.08);
+  };
+  const t = c.currentTime + 0.01;
+  beep(t);
+  beep(t + 0.1);
 }
