@@ -279,3 +279,32 @@ html {
     linear-gradient(var(--c), var(--c)) bottom right / 24px 1px no-repeat,
     linear-gradient(var(--c), var(--c)) bottom right / 1px 24px no-repeat;
 }
+
+/* Page loader (lens iris). Dark metal by default; a light, silver lens in the light theme. */
+.page-loader {
+  --ir-bg: #0c0c0e;
+  --ir-ink: #ecebe7;
+  --ir-soft: rgb(255 255 255 / 0.5);
+  --ir-line: rgb(255 255 255 / 0.18);
+  --ir-tick: rgb(255 255 255 / 0.3);
+  --ir-mark: rgb(255 255 255 / 0.6);
+  --ir-index: rgb(255 255 255 / 0.85);
+  --ir-edge: rgb(255 255 255 / 0.16);
+  --ir-m0: #2a2a2f;
+  --ir-m1: #161618;
+  --ir-m2: #0b0b0c;
+  color: var(--ir-ink);
+}
+[data-theme="light"] .page-loader {
+  --ir-bg: #e9e7e2;
+  --ir-ink: #1b1b1d;
+  --ir-soft: rgb(0 0 0 / 0.5);
+  --ir-line: rgb(0 0 0 / 0.16);
+  --ir-tick: rgb(0 0 0 / 0.32);
+  --ir-mark: rgb(0 0 0 / 0.62);
+  --ir-index: rgb(0 0 0 / 0.8);
+  --ir-edge: rgb(0 0 0 / 0.12);
+  --ir-m0: #fbfaf7;
+  --ir-m1: #e4e1da;
+  --ir-m2: #c9c5bc;
+}

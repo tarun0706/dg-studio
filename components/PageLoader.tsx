@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { audioReady, playFocusBeep, playFocusTick, playShutter, wakeAudio } from "@/lib/shutter";
+import { audioReady, playFocusBeep, playFocusTick, playShutter, soundOn, wakeAudio } from "@/lib/shutter";
 import { usePortfolio } from "@/lib/store";
 import { useWebGL } from "@/lib/webgl";
 
@@ -62,6 +62,7 @@ export default function PageLoader() {
   const opening = useRef(false);
   /** Last scale tick under the index mark, so each one the ring passes clicks once. */
   const lastTick = useRef<number | null>(null);
+  const soundHint = useRef<HTMLButtonElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
 
   const [gone, setGone] = useState(hasPlayed);
@@ -160,11 +161,22 @@ export default function PageLoader() {
     // Sound: try to start it straight away (allowed on some visits). Where the browser wants a
     // tap first, the first touch, click or key press during the loader starts it.
     const wakeEvents = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
+    const hideHint = () => gsap.to(soundHint.current, { autoAlpha: 0, duration: 0.3 });
     const onWake = () => {
-      if (!wakeAudio()) return;
-      wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
+      wakeAudio();
+      // resume() settles a moment after the tap.
+      setTimeout(() => {
+        if (!audioReady()) return;
+        hideHint();
+        wakeEvents.forEach((e) => window.removeEventListener(e, onWake, true));
+      }, 120);
     };
-    if (!wakeAudio()) wakeEvents.forEach((e) => window.addEventListener(e, onWake, { capture: true, passive: true }));
+    if (wakeAudio()) hideHint();
+    else {
+      wakeEvents.forEach((e) => window.addEventListener(e, onWake, { capture: true, passive: true }));
+      // The browser is holding sound back until a tap: say so (only if sound isn't muted).
+      if (soundOn()) gsap.fromTo(soundHint.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, delay: 0.8 });
+    }
 
     return () => {
       clearTimeout(min);
@@ -236,9 +248,9 @@ export default function PageLoader() {
   if (gone) return null;
 
   return (
-    <div ref={root} className="page-loader fixed inset-0 z-[100] text-[#ecebe7]" role="status" aria-label="Loading">
+    <div ref={root} className="page-loader fixed inset-0 z-[100]" role="status" aria-label="Loading">
       {/* What the visitor sees before JavaScript draws the blades */}
-      <div ref={cover} className="absolute inset-0 bg-[#0c0c0e]" />
+      <div ref={cover} className="absolute inset-0 bg-[var(--ir-bg)]" />
 
       {/* The page seen through the lens, out of focus until it is ready */}
       <div ref={blur} className="absolute inset-0" />
@@ -246,13 +258,13 @@ export default function PageLoader() {
       <svg className="absolute inset-0 size-full" aria-hidden="true">
         <defs>
           <radialGradient id="ir-metal" cx="50%" cy="50%" r="60%">
-            <stop offset="0" stopColor="#2a2a2f" />
-            <stop offset="0.35" stopColor="#161618" />
-            <stop offset="1" stopColor="#0b0b0c" />
+            <stop offset="0" style={{ stopColor: "var(--ir-m0)" }} />
+            <stop offset="0.35" style={{ stopColor: "var(--ir-m1)" }} />
+            <stop offset="1" style={{ stopColor: "var(--ir-m2)" }} />
           </radialGradient>
         </defs>
         <path ref={blades} fill="url(#ir-metal)" fillRule="evenodd" />
-        <path ref={edges} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+        <path ref={edges} fill="none" stroke="var(--ir-edge)" strokeWidth="1" />
       </svg>
 
       {/* Focus ring with a distance scale; it turns while focus hunts */}
@@ -261,14 +273,14 @@ export default function PageLoader() {
         className="invisible absolute top-1/2 left-1/2 aspect-square w-[min(84vmin,520px)] -translate-1/2"
       >
         <svg viewBox="-100 -100 200 200" className="size-full overflow-visible font-mono" aria-hidden="true">
-          <circle r="58" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="0.5" />
+          <circle r="58" fill="none" stroke="var(--ir-line)" strokeWidth="0.5" />
           <g ref={dial} transform={`rotate(${LOCK_ROTATION + HUNT[0]})`}>
             {Array.from({ length: 60 }, (_, i) => (
               <line
                 key={i}
                 y1={-58}
                 y2={i % 3 === 0 ? -64 : -61}
-                stroke="rgba(255,255,255,0.3)"
+                stroke="var(--ir-tick)"
                 strokeWidth="0.4"
                 transform={`rotate(${i * 6})`}
               />
@@ -279,7 +291,7 @@ export default function PageLoader() {
                 y={-70}
                 fontSize="5.5"
                 textAnchor="middle"
-                fill="rgba(255,255,255,0.6)"
+                fill="var(--ir-mark)"
                 transform={`rotate(${i * SCALE_STEP})`}
               >
                 {mark}
@@ -287,8 +299,8 @@ export default function PageLoader() {
             ))}
           </g>
           {/* Fixed index mark the scale turns against */}
-          <path className="ir-index" d="M-2.4 -84 L2.4 -84 L0 -79.5 Z" fill="rgba(255,255,255,0.85)" />
-          <text y={-88} fontSize="4.5" textAnchor="middle" fill="rgba(255,255,255,0.45)" letterSpacing="1.2">
+          <path className="ir-index" d="M-2.4 -84 L2.4 -84 L0 -79.5 Z" fill="var(--ir-index)" />
+          <text y={-88} fontSize="4.5" textAnchor="middle" fill="var(--ir-soft)" letterSpacing="1.2">
             MF
           </text>
         </svg>
@@ -299,12 +311,25 @@ export default function PageLoader() {
         <span ref={counter} className="block font-mono text-sm tracking-[0.3em]">
           000
         </span>
-        <span ref={label} className="mt-2 block text-[10px] tracking-[0.3em] text-white/50 uppercase">
+        <span ref={label} className="mt-2 block text-[10px] tracking-[0.3em] text-[var(--ir-soft)] uppercase">
           Focusing
         </span>
       </div>
+      {/* Browsers keep sound off until a tap; this tells phone visitors how to hear the lens. */}
+      <button
+        ref={soundHint}
+        type="button"
+        data-no-shutter
+        className="ir-hud invisible absolute bottom-6 left-6 flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-[var(--ir-soft)] uppercase sm:bottom-8 sm:left-8"
+      >
+        <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <path d="M2 6h3l4-3v10l-4-3H2z" strokeLinejoin="round" />
+          <path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9" strokeLinecap="round" />
+        </svg>
+        Tap for sound
+      </button>
       <p className="ir-hud absolute top-6 left-6 font-serif text-2xl leading-none sm:top-8 sm:left-8">DG</p>
-      <p className="ir-hud absolute right-6 bottom-6 text-[10px] tracking-[0.3em] text-white/50 uppercase sm:right-8 sm:bottom-8">
+      <p className="ir-hud absolute right-6 bottom-6 text-[10px] tracking-[0.3em] text-[var(--ir-soft)] uppercase sm:right-8 sm:bottom-8">
         Photography &amp; Weddings
       </p>
 
